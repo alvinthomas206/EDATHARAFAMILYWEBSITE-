@@ -171,6 +171,7 @@ if (nav) {
         localStorage.setItem('app_lang', language);
         refresh();
     });
-    nav.append(button);
+    const switchHost = document.getElementById('home-language-slot') || nav;
+    switchHost.append(button);
 }
 refresh();

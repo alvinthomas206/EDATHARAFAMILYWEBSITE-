@@ -125,6 +125,8 @@
             scrollbar-width: none;  /* Firefox */
         }
         #mobile-navigation { display: none; }
+        #home-mobile-tools { display: contents; }
+        #home-language-slot:empty { display: none; }
         @media (max-width: 1023px) {
             #navbar { position: fixed; inset: 0 0 auto; z-index: 50; }
             #home-navbar-row { display: flex; min-height: 5rem; align-items: center; justify-content: space-between; }
@@ -133,8 +135,13 @@
             #home img { max-width: 100%; }
             #home-desktop-menu { display: none; }
             #mobile-navigation { display: block; }
+            #home-mobile-tools { display: flex; flex: none; align-items: center; gap: .45rem; }
+            #home-language-slot #family-language {
+                position: static; min-height: 2.75rem; padding: .35rem .65rem; border: 1px solid #fff8; border-radius: 2rem;
+                background: #800000; color: #fff; font: inherit; font-size: .86rem; font-weight: 700; white-space: nowrap;
+            }
             #mobile-menu-btn {
-                display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .4rem .75rem;
+                display: flex; align-items: center; justify-content: center; gap: .5rem; min-width: 2.75rem; min-height: 2.75rem; padding: .4rem .75rem;
                 list-style: none; border: 1px solid #efd5d5; border-radius: .6rem; background: #fff; color: #800000;
                 font-weight: 700; cursor: pointer;
             }
@@ -152,6 +159,11 @@
             #mobile-menu-btn:focus-visible, #mobile-menu .mobile-link:focus-visible { outline: 2px solid #800000; outline-offset: -2px; }
         }
         @media (max-width: 639px) { #nav-brand span { display: none; } }
+        @media (max-width: 380px) {
+            #nav-brand { font-size: 1rem; gap: .35rem; }
+            #nav-brand img { height: 2rem; }
+            #mobile-menu-btn > .home-menu-label { display: none; }
+        }
     </style>
     <meta name="theme-color" content="#800000">
     <link rel="manifest" href="manifest.json">
@@ -185,22 +197,25 @@
                     <a id="auth-btn-desktop" href="login.html" class="bg-maroon text-white hover:bg-maroon/90 px-5 py-2 rounded-full text-sm font-medium transition-all shadow-lg shadow-maroon/30 ml-2">Login</a>
                 </div>
 
-                <details id="mobile-navigation" class="lg:hidden">
-                    <summary id="mobile-menu-btn"><span class="home-menu-icon" aria-hidden="true"></span>Menu</summary>
-                    <div id="mobile-menu">
-                        <div class="px-4 pt-2 pb-6 space-y-1">
-                            <a href="index.html" class="mobile-link block px-3 py-3 text-base font-medium text-maroon hover:bg-cream rounded-md">Home</a>
-                            <a href="about.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">About</a>
-                            <a href="family-tree.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Family Tree</a>
-                            <a href="events.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Events</a>
-                            <a href="gallery.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Gallery</a>
-                            <a href="announcements.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Announcements</a>
-                            <a href="donations.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Donations</a>
-                            <a href="contact.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Contact</a>
-                            <a id="auth-btn-mobile" href="login.html" class="mobile-link block px-3 py-3 text-base font-medium text-maroon hover:bg-cream rounded-md border-t border-gray-100 mt-2 pt-4">Login / Sign Up</a>
+                <div id="home-mobile-tools">
+                    <span id="home-language-slot"></span>
+                    <details id="mobile-navigation" class="lg:hidden">
+                        <summary id="mobile-menu-btn" aria-label="Menu"><span class="home-menu-icon" aria-hidden="true"></span><span class="home-menu-label">Menu</span></summary>
+                        <div id="mobile-menu">
+                            <div class="px-4 pt-2 pb-6 space-y-1">
+                                <a href="index.html" class="mobile-link block px-3 py-3 text-base font-medium text-maroon hover:bg-cream rounded-md">Home</a>
+                                <a href="about.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">About</a>
+                                <a href="family-tree.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Family Tree</a>
+                                <a href="events.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Events</a>
+                                <a href="gallery.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Gallery</a>
+                                <a href="announcements.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Announcements</a>
+                                <a href="donations.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Donations</a>
+                                <a href="contact.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Contact</a>
+                                <a id="auth-btn-mobile" href="login.html" class="mobile-link block px-3 py-3 text-base font-medium text-maroon hover:bg-cream rounded-md border-t border-gray-100 mt-2 pt-4">Login / Sign Up</a>
+                            </div>
                         </div>
-                    </div>
-                </details>
+                    </details>
+                </div>
             </div>
         </div>
     </nav>
@@ -394,6 +409,6 @@
             }
         });
     </script>
-    <script type="module" src="js/family-language.js"></script>
+    <script type="module" src="js/family-language.js?v=20261202-home-controls"></script>
 </body>
 </html>
