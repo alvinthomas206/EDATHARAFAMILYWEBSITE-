@@ -1,6 +1,6 @@
 import { db } from './firebase-config.js';
-import { directoryEntry } from './membership.js?v=20261202-country';
-import { familyListing, signupListing } from './member-sharing.js?v=20261202-country';
+import { directoryEntry } from './membership.js?v=20261202-directory';
+import { familyListing, signupListing } from './member-sharing.js?v=20261202-directory';
 import { collection, collectionGroup, getDocsFromServer } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
 async function readGroup(name) {
@@ -22,7 +22,12 @@ export async function readMemberListings({ admin = false, fullAccess = false } =
     ]);
     const members = new Map(signups.map((profile) => [profile.id, profile]));
     for (const profile of family.filter((record) => record.fullName)) {
-        members.set(profile.id, { ...profile, photo: profile.photo || members.get(profile.id)?.photo || '' });
+        const signup = members.get(profile.id);
+        members.set(profile.id, {
+            ...signup,
+            ...profile,
+            photo: profile.photo || signup?.photo || ''
+        });
     }
     return [...members.values()];
 }

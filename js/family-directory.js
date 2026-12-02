@@ -1,6 +1,6 @@
 import { auth } from './firebase-config.js';
-import { canBrowseSignups, directoryEntry, isAdmin, memberProfile, normalizeMemberEmail } from './membership.js?v=20261202-country';
-import { readMemberListings } from './member-listings.js?v=20261202-country';
+import { canBrowseSignups, directoryEntry, isAdmin, memberProfile, normalizeMemberEmail } from './membership.js?v=20261202-directory';
+import { readMemberListings } from './member-listings.js?v=20261202-directory';
 import { resetProfileCard, showProfileCard } from './profile-dialog.js?v=20261202-country-card';
 import { translate } from './family-language.js?v=20261202-country';
 import { safeProfilePhoto } from './profile-photo.js';
@@ -126,8 +126,12 @@ function hasDirectoryProfile(user, profile) {
 }
 
 function setDirectoryProfiles(records) {
+    function createdAt(person) {
+        const value = person.createdAt;
+        return (typeof value?.toMillis === 'function' ? value.toMillis() : Date.parse(value)) || 0;
+    }
     profiles = records.filter((person) => typeof person.fullName === 'string' && person.fullName.trim())
-        .sort((a, b) => a.fullName.localeCompare(b.fullName));
+        .sort((a, b) => createdAt(b) - createdAt(a) || a.fullName.localeCompare(b.fullName));
     const branches = [...new Set(profiles.map((person) => person.branch).filter(Boolean))].sort();
     branch.replaceChildren(new Option(translate('allBranches'), ''), ...branches.map((value) => new Option(value, value)));
     const generations = new Map();

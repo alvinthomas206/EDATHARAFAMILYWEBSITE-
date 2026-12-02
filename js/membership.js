@@ -1,6 +1,6 @@
 import { collection, doc, getDocFromServer, getDocsFromServer, serverTimestamp, runTransaction, writeBatch } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 import { db } from './firebase-config.js';
-import { familyCardFields, writeSharedListings } from './member-sharing.js?v=20261202-country';
+import { familyCardFields, writeSharedListings } from './member-sharing.js?v=20261202-directory';
 import { memberCountry } from './member-location.js';
 
 export function memberRef(uid) {
@@ -40,6 +40,7 @@ export function directoryEntry(profile, includePrivate = false) {
         hometown: profile.hometown || '',
         country: memberCountry(profile),
         generation: profile.generation || '',
+        createdAt: profile.createdAt ?? '',
         ...familyCardFields(profile, includePrivate)
     };
 }

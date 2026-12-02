@@ -1,5 +1,5 @@
 import { auth } from './firebase-config.js';
-import { profileThumbnail, submitMembership } from './membership.js?v=20261202-country';
+import { profileThumbnail, submitMembership } from './membership.js?v=20261202-directory';
 import { translate } from './family-language.js?v=20261202-country';
 import {
     createUserWithEmailAndPassword, sendPasswordResetEmail, signInWithEmailAndPassword

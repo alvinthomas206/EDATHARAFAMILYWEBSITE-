@@ -88,13 +88,15 @@ service cloud.firestore {
       let visible = family ? familyPhoto : profile.get('shareSignupPhoto', legacyPhoto);
       let basic = basicListing(profile, visible ? photo : '');
       return family && profile.get('membershipStatus', '') == 'pending' ? record == { 'photo': visible ? photo : '' }
-        : record.get('country', profile.get('country', '')) == profile.get('country', '') && (family ? record.diff(basic).affectedKeys().hasOnly([
-          'country', 'phone', 'occupation', 'about', 'email', 'address', 'dob', 'maritalStatus', 'bloodGroup'])
+        : record.get('country', profile.get('country', '')) == profile.get('country', '')
+        && record.get('createdAt', profile.get('createdAt', '')) == profile.get('createdAt', '')
+        && (family ? record.diff(basic).affectedKeys().hasOnly([
+          'country', 'createdAt', 'phone', 'occupation', 'about', 'email', 'address', 'dob', 'maritalStatus', 'bloodGroup'])
         && matchesPersonalDetails(profile, record)
         && record.phone == (profile.get('sharePhone', false) ? profile.get('phone', '') : '')
         && record.occupation == (profile.get('shareProfileDetails', false) ? profile.get('occupation', '') : '')
         && record.about == (profile.get('shareProfileDetails', false) ? profile.get('about', '') : '')
-        : record.diff(basic).affectedKeys().hasOnly(['country']));
+        : record.diff(basic).affectedKeys().hasOnly(['country', 'createdAt']));
     }
     function keepsListingCurrent(path, profile, eligible, family) {
       return existsAfter(path) ? eligible && matchesListing(profile, getAfter(path).data, family)

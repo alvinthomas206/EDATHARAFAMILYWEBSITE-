@@ -1,5 +1,5 @@
 import { auth, db } from './firebase-config.js';
-import { canBrowseSignups, isAdmin, memberProfile, normalizeMemberEmail, profileThumbnail, saveProfile } from './membership.js?v=20261202-country';
+import { canBrowseSignups, isAdmin, memberProfile, normalizeMemberEmail, profileThumbnail, saveProfile } from './membership.js?v=20261202-directory';
 import { refreshFamilyLanguage, translate } from './family-language.js?v=20261202-country';
 import { profilePhoto, sharesFamilyPhoto } from './profile-photo.js';
 import { memberCountry } from './member-location.js';
