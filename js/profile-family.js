@@ -22,11 +22,11 @@ export function profileFamily(person, members) {
     }
     const spouse = linkedSpouse(person, members);
     return [
-        { title: 'treeSpouse', people: spouse ? [spouse] : [] },
+        { title: 'treeSpouse', people: spouse ? [spouse] : [], portraits: true },
         { title: parents.length > 1 ? 'parents' : 'sampleParent', people: parents, portraits: true,
             together: parents.length === 2 && linkedSpouse(parents[0], members)?.id === parents[1].id },
         { title: 'sampleSiblings', people: siblings, portraits: true },
-        { title: 'children', people: children },
+        { title: 'children', people: children, portraits: true },
         { title: 'sampleEarlierGenerations', people: [...earlier].map((id) => members.get(id)).sort((a, b) => a.generation - b.generation) }
     ].filter((group) => group.people.length);
 }

@@ -3,7 +3,7 @@ import { directoryEntry, memberRef } from './membership.js?v=20261202-chat';
 import { familyListing, listingRef, signupListing } from './member-sharing.js?v=20261202-directory';
 import { profilePhoto, safeProfilePhoto } from './profile-photo.js';
 import { isProfileCardOpen, resetProfileCard, showProfileCard } from './profile-dialog.js?v=20261202-chat-profile';
-import { profileFamily, renderProfileFamily } from './profile-family.js';
+import { profileFamily, renderProfileFamily } from './profile-family.js?v=20261202-family-photos';
 import { collection, getDocFromServer, getDocsFromServer } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
 async function readListing(member, source) {

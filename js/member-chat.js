@@ -1,6 +1,6 @@
 import { auth, db } from './firebase-config.js';
 import { canUseMemberTools, isAdmin, memberProfile } from './membership.js?v=20261202-chat';
-import { memberProfileView } from './member-profile-view.js';
+import { memberProfileView } from './member-profile-view.js?v=20261202-family-photos';
 import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js';
 import { addDoc, collection, limit, onSnapshot, orderBy, query, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
