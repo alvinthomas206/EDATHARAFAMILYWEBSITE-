@@ -1,0 +1,9 @@
+/node_modules/
+/.next/
+/next-env.d.ts
+/public/
+/src/generated/
+/scratch/
+*.tsbuildinfo
+.env*
+!.env.example
