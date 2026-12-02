@@ -453,6 +453,9 @@
         <form id="member-sharing-form" class="space-y-4">
             <h2 id="member-sharing-title" class="text-xl font-bold">Profile sharing</h2>
             <p id="member-sharing-name" class="font-semibold text-maroon"></p>
+            <label class="grid gap-1 text-sm font-medium">Country shown in the directory
+                <input id="member-sharing-country" type="text" autocomplete="country-name" maxlength="64" class="min-h-11 rounded-lg border px-3">
+            </label>
             <fieldset class="space-y-2">
                 <legend class="pb-2 text-sm text-gray-700">Choose what approved relatives can see in the directory and family tree.</legend>
                 <label class="flex gap-2"><input type="checkbox" name="sharePhone"> Phone</label>
@@ -475,7 +478,7 @@
     </div>
     <script type="module">
         import { addMember, directoryEntry, isAdmin, profileThumbnail, refreshMemberListings, saveProfile, setMembership } from './js/membership.js?v=20261202-country';
-        import { resetProfileCard, showProfileCard } from './js/profile-dialog.js?v=20261130-profile-details';
+        import { resetProfileCard, showProfileCard } from './js/profile-dialog.js?v=20261202-country-card';
         import { loadFamilyTools } from './js/admin-family.js';
         import { loadTreeEditor } from './js/admin-tree.js?v=20261202-community';
         import { supabase } from './js/supabase-config.js';
@@ -488,6 +491,7 @@
         const sharingDialog = document.getElementById('member-sharing-dialog');
         const sharingForm = document.getElementById('member-sharing-form');
         const sharingFields = [...sharingForm.querySelectorAll('input[type="checkbox"]')];
+        const sharingCountry = document.getElementById('member-sharing-country');
         const sharingFeedback = document.getElementById('member-sharing-feedback');
         const sharingSubmit = sharingForm.querySelector('button[type="submit"]');
         const sharingCancel = document.getElementById('member-sharing-cancel');
@@ -502,6 +506,7 @@
             if (!sharingMember || sharingSubmit.disabled) return;
             const member = sharingMember;
             const changes = Object.fromEntries(sharingFields.map((field) => [field.name, field.checked]));
+            changes.country = sharingCountry.value.trim();
             sharingSubmit.disabled = sharingCancel.disabled = true;
             sharingFeedback.textContent = 'Saving sharing settings…';
             try {
@@ -665,6 +670,7 @@
                         sharing.addEventListener('click', () => {
                             sharingMember = member;
                             document.getElementById('member-sharing-name').textContent = member.fullName || 'Member profile';
+                            sharingCountry.value = directoryEntry(member, true).country;
                             for (const field of sharingFields) field.checked = member[field.name] === true;
                             sharingFeedback.textContent = '';
                             sharingDialog.showModal();

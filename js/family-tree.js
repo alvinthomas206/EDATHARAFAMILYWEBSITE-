@@ -1,8 +1,8 @@
 import { auth, db } from './firebase-config.js';
-import { directoryEntry, indexMembersByEmail, isAdmin, memberProfile, memberRef, normalizeMemberEmail } from './membership.js?v=20261202-community';
+import { directoryEntry, indexMembersByEmail, isAdmin, memberProfile, memberRef, normalizeMemberEmail } from './membership.js?v=20261202-country';
 import { translate } from './family-language.js';
 import { familyListing, listingRef } from './member-sharing.js?v=20261202-community';
-import { setTreeRecords } from './family-tree-chart.js?v=20261202-community';
+import { setTreeRecords } from './family-tree-chart.js?v=20261202-country-card';
 import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js';
 import { addDoc, collection, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
@@ -43,8 +43,8 @@ function watchTree(user, profile, admin, approved) {
                     || (matches.length === 1 ? matches[0] : null) || rawMembers.find((row) => row.id === person.accountUid);
                 details = member && directoryEntry(member.data(), true);
             }
-            const { photo, hometown, occupation, about, phone, email, dob, maritalStatus, bloodGroup, address } = details || {};
-            return { ...person, photo, hometown, occupation, about, phone, email, dob, maritalStatus, bloodGroup, address };
+            const { photo, hometown, country, occupation, about, phone, email, dob, maritalStatus, bloodGroup, address } = details || {};
+            return { ...person, photo, hometown, country, occupation, about, phone, email, dob, maritalStatus, bloodGroup, address };
         }), { preserve: drawn });
         drawn = true;
         statusKey = records.length ? '' : 'treeEmpty';

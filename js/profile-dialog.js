@@ -121,9 +121,10 @@ export function showProfileCard(person, { opener, generation, relations = [] } =
             ['Marital status', person.maritalStatus, 'heart', 'rose'],
             ['Blood group', person.bloodGroup, 'droplet', 'blue']
         ]),
-        detailPanel('Professional', 'briefcase', [
+        detailPanel(person.occupation || person.address || person.hometown ? 'Professional' : 'Location', 'briefcase', [
             ['Occupation', person.occupation, 'laptop-code', 'maroon'],
-            ['Location', person.address || person.hometown, 'building', 'slate']
+            ['Location', person.address || person.hometown, 'building', 'slate'],
+            ['Country', person.country || 'Country not provided', 'globe', 'slate']
         ])
     ]) if (panel) panels.append(panel);
     if (panels.childElementCount) body.append(panels);
@@ -132,9 +133,6 @@ export function showProfileCard(person, { opener, generation, relations = [] } =
         const about = node('section', 'member-card-about');
         about.append(titled('h3', 'About', 'quote-left'), node('p', '', person.about));
         body.append(about);
-    }
-    if (!panels.childElementCount && !person.about && !contacts.childElementCount) {
-        body.append(node('p', 'member-card-empty', 'No additional profile details are available to you.'));
     }
     for (const section of relations) if (section) body.append(section);
     shell.append(banner, body);

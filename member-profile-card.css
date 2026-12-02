@@ -91,5 +91,4 @@
 .member-card-symbol.slate { color: #4b5563; }
 .member-card-about { margin-top: 1.5rem; background: #fdfbe7; border-color: #f8e797; }
 .member-card-about p { margin-top: .45rem; color: #374151; font-size: .9rem; white-space: pre-wrap; }
-.member-card-empty { margin-top: 1.5rem; color: #4b5563; font-size: .9rem; }
 .member-card button:focus-visible, .member-card a:focus-visible { outline: 2px solid #8b1212; outline-offset: 3px; }
