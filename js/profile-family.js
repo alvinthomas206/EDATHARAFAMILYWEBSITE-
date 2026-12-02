@@ -27,7 +27,8 @@ export function profileFamily(person, members) {
             together: parents.length === 2 && linkedSpouse(parents[0], members)?.id === parents[1].id },
         { title: 'sampleSiblings', people: siblings, portraits: true },
         { title: 'children', people: children, portraits: true },
-        { title: 'sampleEarlierGenerations', people: [...earlier].map((id) => members.get(id)).sort((a, b) => a.generation - b.generation) }
+        { title: 'sampleEarlierGenerations', portraits: true,
+            people: [...earlier].map((id) => members.get(id)).sort((a, b) => a.generation - b.generation) }
     ].filter((group) => group.people.length);
 }
 
