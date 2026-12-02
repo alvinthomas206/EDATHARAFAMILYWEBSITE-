@@ -14,6 +14,7 @@
 }
 .member-card-dialog::backdrop { background: #202737bb; backdrop-filter: blur(3px); }
 .member-card { overflow-wrap: anywhere; }
+.member-card :is(h2, h3, p) { margin: 0; }
 .member-card-banner {
     position: relative;
     min-height: clamp(6rem, 20vw, 9rem);
@@ -26,6 +27,7 @@
     width: 2rem;
     height: 2rem;
     border-radius: 50%;
+    border: 0;
     background: #5d0000;
     color: white;
     font-size: 1.45rem;
@@ -91,4 +93,12 @@
 .member-card-symbol.slate { color: #4b5563; }
 .member-card-about { margin-top: 1.5rem; background: #fdfbe7; border-color: #f8e797; }
 .member-card-about p { margin-top: .45rem; color: #374151; font-size: .9rem; white-space: pre-wrap; }
+.tree-profile-group { margin-top: 1rem; padding-top: .7rem; border-top: 1px solid #f1e7db; }
+.tree-profile-group h3 { margin-bottom: .25rem; font-size: .85rem; font-weight: 700; }
+.tree-profile-group ul { list-style: none; padding: 0; margin: 0; }
+.tree-profile-pair { display: flex; flex-wrap: wrap; column-gap: .4rem; }
+.tree-profile-pair li { display: flex; align-items: center; }
+.tree-parent-join { margin-right: .4rem; color: #6b7280; }
+.tree-profile-group button { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; text-align: left; color: #800000; border: 0; padding: 0; background: none; font: inherit; font-size: .9rem; text-decoration: underline; cursor: pointer; }
+.member-card-relative-photo { width: 1.75rem; height: 1.75rem; flex: none; border-radius: 50%; object-fit: cover; }
 .member-card button:focus-visible, .member-card a:focus-visible { outline: 2px solid #8b1212; outline-offset: 3px; }

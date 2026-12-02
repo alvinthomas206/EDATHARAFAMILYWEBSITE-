@@ -50,6 +50,10 @@ function contactLink(label, style, glyph, href) {
 let dialog;
 let returnFocus;
 
+export function isProfileCardOpen() {
+    return dialog?.open === true;
+}
+
 export function resetProfileCard() {
     if (dialog?.open) dialog.close();
     dialog?.replaceChildren();

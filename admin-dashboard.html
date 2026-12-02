@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="member-profile-card.css?v=20261130-profile-details">
+    <link rel="stylesheet" href="member-profile-card.css?v=20261202-chat-profile">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = { theme: { extend: { colors: { maroon: '#800000', gold: '#FFD700', darkgreen: '#006400' }, fontFamily: { sans: ['Poppins', 'sans-serif'], heading: ['Outfit', 'sans-serif'] } } } }
@@ -479,7 +479,7 @@
     </div>
     <script type="module">
         import { addMember, directoryEntry, initialProfileSharing, isAdmin, profileThumbnail, refreshMemberListings, saveProfile, setMembership } from './js/membership.js?v=20261202-chat';
-        import { resetProfileCard, showProfileCard } from './js/profile-dialog.js?v=20261202-country-optional';
+        import { resetProfileCard, showProfileCard } from './js/profile-dialog.js?v=20261202-chat-profile';
         import { loadFamilyTools } from './js/admin-family.js';
         import { loadTreeEditor } from './js/admin-tree.js?v=20261202-community';
         import { supabase } from './js/supabase-config.js';

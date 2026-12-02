@@ -1,7 +1,7 @@
 import { auth } from './firebase-config.js';
 import { canBrowseSignups, directoryEntry, isAdmin, memberProfile, normalizeMemberEmail } from './membership.js?v=20261202-directory';
 import { readMemberListings } from './member-listings.js?v=20261202-directory';
-import { resetProfileCard, showProfileCard } from './profile-dialog.js?v=20261202-country-optional';
+import { resetProfileCard, showProfileCard } from './profile-dialog.js?v=20261202-chat-profile';
 import { translate } from './family-language.js?v=20261202-country';
 import { safeProfilePhoto } from './profile-photo.js';
 import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js';

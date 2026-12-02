@@ -1,7 +1,8 @@
 import { translate } from './family-language.js';
 import { safeProfilePhoto } from './profile-photo.js';
-import { resetProfileCard, showProfileCard } from './profile-dialog.js?v=20261202-country-optional';
+import { resetProfileCard, showProfileCard } from './profile-dialog.js?v=20261202-chat-profile';
 import { displayParentIds, linkedSpouse } from './tree-relationships.js';
+import { profileFamily, renderProfileFamily } from './profile-family.js';
 
 const chart = document.getElementById('sample-chart');
 const viewport = document.getElementById('sample-viewport');
@@ -15,7 +16,6 @@ let family = [];
 let roots = [];
 let byId = new Map();
 let householdByPerson = new Map();
-let allChildren = new Map();
 let selected;
 let searchMiss = false;
 
@@ -56,19 +56,6 @@ function householdAncestors(person) {
         path.push(household.id);
     }
     return path;
-}
-
-function earlierGenerations(person) {
-    const immediate = person.parentIds.map((id) => byId.get(id));
-    const pending = immediate.flatMap((parent) => parent.parentIds);
-    const visited = new Set();
-    while (pending.length) {
-        const id = pending.pop();
-        if (visited.has(id)) continue;
-        visited.add(id);
-        pending.push(...byId.get(id).parentIds);
-    }
-    return [...visited].map((id) => byId.get(id)).sort((a, b) => a.generation - b.generation);
 }
 
 function generationLabel(generation) {
@@ -143,36 +130,11 @@ function renderLevel(households) {
     return list;
 }
 
-function profileGroup(title, people, together = false) {
-    if (!people.length) return null;
-    const section = node('section', 'tree-profile-group');
-    const list = node('ul', together ? 'tree-profile-pair' : '');
-    for (const person of people) {
-        const item = node('li');
-        if (together && list.childElementCount) item.append(node('span', 'tree-parent-join', '&'));
-        item.append(button('', person.name, () => select(person, true)));
-        list.append(item);
-    }
-    section.append(node('h3', '', translate(title)), list);
-    return section;
-}
-
 function renderProfile(person) {
-    const parents = person.parentIds.map((id) => byId.get(id));
-    const siblings = new Set(parents.flatMap((parent) => allChildren.get(parent.id)));
-    siblings.delete(person);
-    const spouse = linkedSpouse(person, byId);
-    const parentCouple = parents.length === 2 && linkedSpouse(parents[0], byId)?.id === parents[1].id;
     showProfileCard(person, {
         opener: () => document.getElementById('sample-card-' + person.id)?.querySelector('.tree-person'),
         generation: generationLabel(person.generation),
-        relations: [
-            profileGroup('treeSpouse', spouse ? [spouse] : []),
-            profileGroup(parents.length > 1 ? 'parents' : 'sampleParent', parents, parentCouple),
-            profileGroup('sampleSiblings', [...siblings]),
-            profileGroup('children', allChildren.get(person.id)),
-            profileGroup('sampleEarlierGenerations', earlierGenerations(person))
-        ]
+        relations: renderProfileFamily(profileFamily(person, byId), (relative) => select(relative, true))
     });
 }
 
@@ -196,11 +158,9 @@ export function setTreeRecords(records, { preserve = false } = {}) {
         return { ...person, parentIds, parent: parentIds[0] || '' };
     }).sort((a, b) => a.generation - b.generation || a.name.localeCompare(b.name));
     byId = new Map(family.map((person) => [person.id, person]));
-    allChildren = new Map(family.map((person) => [person.id, []]));
     householdByPerson = new Map();
     const households = [];
     for (const person of family) {
-        for (const id of person.parentIds) allChildren.get(id).push(person);
         if (householdByPerson.has(person.id)) continue;
         const spouse = linkedSpouse(person, byId);
         const people = spouse ? [person, spouse] : [person];

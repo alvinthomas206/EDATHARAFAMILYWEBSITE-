@@ -1,8 +1,10 @@
 import { auth, db } from './firebase-config.js';
-import { canUseMemberTools, isAdmin, memberProfile } from './membership.js?v=20261202-chat';
+import { canUseMemberTools, directoryEntry, isAdmin, memberProfile, memberRef } from './membership.js?v=20261202-chat';
 import { profilePhoto, safeProfilePhoto } from './profile-photo.js';
+import { isProfileCardOpen, resetProfileCard, showProfileCard } from './profile-dialog.js?v=20261202-chat-profile';
+import { profileFamily, renderProfileFamily } from './profile-family.js';
 import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js';
-import { addDoc, collection, doc, getDocFromServer, limit, onSnapshot, orderBy, query, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
+import { addDoc, collection, doc, getDocFromServer, getDocsFromServer, limit, onSnapshot, orderBy, query, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
 const list = document.getElementById('family-chat-messages');
 const status = document.getElementById('family-chat-status');
@@ -18,6 +20,7 @@ let disconnect;
 let ready = false;
 let pending = false;
 let authRequest = 0;
+let profileRequest = 0;
 const avatarRequests = new Map();
 
 async function sharedAvatar(uid, viewer) {
@@ -35,14 +38,74 @@ async function sharedAvatar(uid, viewer) {
     return '';
 }
 
-function senderAvatar(uid, name) {
-    const avatar = document.createElement('span');
-    avatar.className = 'chat-avatar';
-    avatar.textContent = name.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase();
-    avatar.setAttribute('aria-hidden', 'true');
-    const viewer = account;
+function avatarPhoto(uid, viewer) {
     if (!avatarRequests.has(uid)) avatarRequests.set(uid, sharedAvatar(uid, viewer));
-    avatarRequests.get(uid).then((photo) => {
+    return avatarRequests.get(uid);
+}
+
+async function chatProfile(uid, viewer) {
+    if (!uid) return {};
+    if (uid === viewer.uid || viewer.admin) {
+        try {
+            const profile = uid === viewer.uid ? viewer.profile : (await getDocFromServer(memberRef(uid))).data();
+            if (profile && profile.membershipStatus !== 'declined') return directoryEntry(profile, true);
+        } catch (error) {
+            console.warn('Unable to load the full chat profile', error.code);
+        }
+    }
+    const read = async (source) => {
+        try { return (await getDocFromServer(doc(db, 'members', uid, source, 'profile'))).data(); }
+        catch (error) { return undefined; }
+    };
+    const [signup, family] = await Promise.all([
+        read('memberSignupListing'), viewer.fullAccess ? read('memberFamilyListing') : null
+    ]);
+    return { ...signup, ...family, photo: family?.photo || signup?.photo || '' };
+}
+
+async function openChatProfile(uid, name, opener, relativeId, withinCard = false) {
+    const viewer = account;
+    const request = ++profileRequest;
+    if (!viewer) return;
+    if (viewer.fullAccess && !viewer.tree) {
+        viewer.tree = getDocsFromServer(collection(db, 'treePeople')).then((snapshot) =>
+            new Map(snapshot.docs.map((row) => [row.id, { ...row.data(), id: row.id }]))).catch(() => null);
+    }
+    const [details, tree] = await Promise.all([chatProfile(uid, viewer), viewer.tree]);
+    const person = relativeId ? tree?.get(relativeId)
+        : tree && [...tree.values()].find((row) => row.accountUid === uid);
+    const groups = person ? profileFamily(person, tree) : [];
+    const withPhotos = await Promise.all(groups.map(async (group) => {
+        if (!group.portraits) return group;
+        const people = await Promise.all(group.people.map(async (relative) => ({ ...relative,
+            photo: relative.accountUid ? await avatarPhoto(relative.accountUid, viewer) : ''
+        })));
+        return { ...group, people };
+    }));
+    if (account !== viewer || request !== profileRequest || (withinCard && !isProfileCardOpen())) return;
+    showProfileCard({ ...details, name: details.fullName || person?.name || name,
+        branch: details.branch || person?.branch, generation: details.generation || (person ? `Generation ${person.generation}` : '') }, {
+        opener,
+        relations: renderProfileFamily(withPhotos, (relative) =>
+            void openChatProfile(relative.accountUid, relative.name, opener, relative.id, true))
+    });
+}
+
+function senderAvatar(uid, name) {
+    const avatar = document.createElement('button');
+    avatar.type = 'button';
+    avatar.className = 'chat-avatar';
+    avatar.dataset.profileUid = uid;
+    avatar.textContent = name.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase();
+    avatar.setAttribute('aria-label', `View profile for ${name}`);
+    avatar.setAttribute('aria-haspopup', 'dialog');
+    avatar.addEventListener('click', () => {
+        const opener = () => avatar.isConnected ? avatar
+            : [...list.querySelectorAll('.chat-avatar')].find((button) => button.dataset.profileUid === uid);
+        void openChatProfile(uid, name, opener);
+    });
+    const viewer = account;
+    avatarPhoto(uid, viewer).then((photo) => {
         if (!photo || account !== viewer) return;
         const image = document.createElement('img');
         image.alt = '';
@@ -121,6 +184,7 @@ function listen() {
 async function openChat(user) {
     const request = ++authRequest;
     account = null;
+    resetProfileCard();
     pending = false;
     form.reset();
     listen();
@@ -136,7 +200,7 @@ async function openChat(user) {
             status.textContent = 'General family chat is available to registered family members.';
             return;
         }
-        account = { uid: user.uid, name: profile?.fullName || 'Family committee', photo: profilePhoto(profile),
+        account = { uid: user.uid, name: profile?.fullName || 'Family committee', profile, admin, photo: profilePhoto(profile),
             fullAccess: admin || profile?.membershipStatus === 'approved' };
         listen();
     } catch (error) {
