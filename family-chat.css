@@ -25,6 +25,8 @@ body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: 
 .chat-bubble { min-width: 0; max-width: min(100%, 42rem); padding: .55rem .85rem; border: 1px solid #ebedf0; border-radius: .85rem; background: #fff; overflow-wrap: anywhere; }
 .chat-sender, .chat-text { margin: 0; }
 .chat-sender { color: #800000; font-size: .83rem; font-weight: 750; }
+.chat-sender { display: block; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.chat-sender:hover { text-decoration: underline; }
 .chat-text { white-space: pre-wrap; line-height: 1.5; }
 .chat-time { display: block; margin-top: .2rem; color: #535e72; font-size: .75rem; }
 .chat-composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem .6rem; align-items: end; padding: .65rem clamp(.75rem, 4vw, 1.5rem) max(.75rem, env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid #e6e7ec; }

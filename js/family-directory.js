@@ -1,7 +1,7 @@
 import { auth } from './firebase-config.js';
 import { canBrowseSignups, directoryEntry, isAdmin, memberProfile, normalizeMemberEmail } from './membership.js?v=20261202-directory';
 import { readMemberListings } from './member-listings.js?v=20261202-directory';
-import { resetProfileCard, showProfileCard } from './profile-dialog.js?v=20261202-chat-profile';
+import { memberProfileView } from './member-profile-view.js';
 import { translate } from './family-language.js?v=20261202-country';
 import { safeProfilePhoto } from './profile-photo.js';
 import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js';
@@ -23,6 +23,7 @@ let page = 1;
 let statusKey = 'loading';
 let selectedId = params.get('person');
 let requestId = 0;
+let profileCards = null;
 search.value = params.get('q') || '';
 let filters = { search: search.value, branch: '', generation: '' };
 
@@ -50,10 +51,17 @@ function infoRow(icon, label, value) {
 function card(person) {
     const article = node('article', '', 'directory-card');
     if (person.id === selectedId) article.classList.add('ring-2', 'ring-maroon');
-    const avatar = node('div', '', 'directory-photo');
+    function profileButton(label, className) {
+        const button = node('button', label, className);
+        button.type = 'button';
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.setAttribute('aria-label', translate('directoryViewProfile') + ' · ' + person.fullName);
+        button.addEventListener('click', () => void profileCards?.open(person.id, person.fullName, { opener: button, details: person }));
+        return button;
+    }
+    const avatar = profileButton('', 'directory-photo');
     const source = safeProfilePhoto(person.photo);
     function initials() {
-        avatar.setAttribute('aria-hidden', 'true');
         avatar.textContent = person.fullName.trim().split(/\s+/).slice(0, 2).map((name) => name[0]).join('');
     }
     if (source) {
@@ -73,19 +81,20 @@ function card(person) {
         infoRow('fa-briefcase', 'directoryOccupation', person.occupation),
         infoRow('fa-location-dot', 'directoryCountry', person.country)
     );
-    const open = node('button', translate('directoryViewProfile'), 'directory-profile-button');
-    open.type = 'button';
-    open.setAttribute('aria-haspopup', 'dialog');
-    open.setAttribute('aria-label', translate('directoryViewProfile') + ' · ' + person.fullName);
-    open.addEventListener('click', () => showProfileCard({ ...person, name: person.fullName }, { opener: open }));
+    const heading = node('h3', '', 'directory-card-name');
+    heading.append(profileButton(person.fullName, 'directory-name-button'));
     article.append(
         avatar,
         node('p', person.generation || translate('directoryGenerationUnknown'), 'directory-generation'),
-        node('h3', person.fullName, 'directory-card-name'),
+        heading,
         node('p', person.branch, 'directory-card-branch')
     );
-    if (person.nameMl && person.nameMl !== person.fullName) article.append(node('p', person.nameMl, 'directory-card-name-ml'));
-    article.append(info, open);
+    if (person.nameMl && person.nameMl !== person.fullName) {
+        const alternate = node('p', '', 'directory-card-name-ml');
+        alternate.append(profileButton(person.nameMl, 'directory-name-button'));
+        article.append(alternate);
+    }
+    article.append(info, profileButton(translate('directoryViewProfile'), 'directory-profile-button'));
     return article;
 }
 
@@ -170,7 +179,8 @@ for (const id of ['logout-btn-nav', 'logout-btn-mobile']) {
 }
 async function loadDirectory(user) {
     const currentRequest = ++requestId;
-    resetProfileCard();
+    profileCards?.close();
+    profileCards = null;
     summary.hidden = tools.hidden = true;
     statusKey = 'loading';
     profiles = [];
@@ -193,6 +203,7 @@ async function loadDirectory(user) {
         }
         const records = await readMemberListings({ admin, fullAccess });
         if (currentRequest !== requestId || auth.currentUser?.uid !== user.uid) return;
+        profileCards = memberProfileView({ uid: user.uid, profile, admin, fullAccess });
         if (profile && (registered || profile.membershipStatus === 'approved')) {
             const ownRecord = { ...directoryEntry(profile, true), id: user.uid };
             setDirectoryProfiles([...records.filter((record) => record.id !== user.uid), ownRecord]);

@@ -124,6 +124,9 @@
     box-shadow: 0 2px 5px #10182725;
 }
 .directory-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.directory-photo { padding: 0; cursor: pointer; }
+.directory-name-button { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; overflow-wrap: inherit; }
+.directory-name-button:hover { color: #800000; text-decoration: underline; }
 .directory-generation {
     margin-top: 1.2rem;
     min-height: 1.4rem;
@@ -159,7 +162,7 @@
 .directory-profile-button { width: 100%; margin-top: auto; font-weight: 700; }
 .directory-profile-button:hover { color: #800000; border-color: #d0aaaa; background: #fffafa; }
 .directory-empty { padding: 1.4rem; text-align: center; color: #40516a; border: 1px solid #e9ecf0; border-radius: 1rem; background: #fff; }
-.directory-filters :is(input, select, button):focus-visible, .directory-profile-button:focus-visible { outline: 2px solid #800000; outline-offset: 3px; }
+.directory-filters :is(input, select, button):focus-visible, .directory-card button:focus-visible { outline: 2px solid #800000; outline-offset: 3px; }
 
 @media (min-width: 34rem) { .directory-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 55rem) { .directory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
