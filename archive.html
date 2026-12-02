@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Family Archives | Edathara Kudumbayogam</title>
+    <link rel="icon" href="logo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="theme-color" content="#800000">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/edathara-192.png">
+    <script src="js/pwa.js" defer></script>
+</head>
+<body class="min-h-screen bg-stone-50 text-gray-900">
+    <nav class="bg-[#791d35] text-white px-5 py-4">
+        <div class="max-w-5xl mx-auto flex flex-wrap justify-between items-center gap-3">
+            <a class="font-semibold inline-flex items-center gap-3" href="index.html"><img class="w-10 h-10 object-contain" alt="" src="logo.png">Edathara Kudumbayogam</a>
+            <a class="underline py-2" href="members.html">Members Area</a>
+        </div>
+    </nav>
+    <main class="max-w-5xl mx-auto px-5 py-10">
+        <h1 class="text-4xl font-bold">Family Archives</h1>
+        <p class="mt-3">Meeting minutes, private reunion photos, and stories shared by the family.</p>
+        <nav class="flex flex-wrap gap-5 mt-4 text-[#791d35] underline">
+            <a class="py-3" href="archive.html">All</a>
+            <a class="py-3" href="archive.html?type=minutes">Meeting Minutes</a>
+            <a class="py-3" href="archive.html?type=album">Private Photos</a>
+            <a class="py-3" href="archive.html?type=story">Family Stories</a>
+        </nav>
+        <p id="archive-status" role="status" class="mt-5">Loading…</p>
+        <div id="archive-entries" class="grid gap-4 md:grid-cols-2 mt-5"></div>
+    </main>
+    <script type="module" src="js/family-archive.js"></script>
+</body>
+</html>

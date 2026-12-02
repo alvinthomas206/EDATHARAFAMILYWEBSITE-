@@ -1,0 +1,144 @@
+import { safeProfilePhoto } from './profile-photo.js';
+
+function node(tag, className, text = '') {
+    const element = document.createElement(tag);
+    element.className = className;
+    element.textContent = text;
+    return element;
+}
+
+function icon(name) {
+    const glyph = node('i', 'fa-solid fa-' + name);
+    glyph.setAttribute('aria-hidden', 'true');
+    return glyph;
+}
+
+function titled(tag, title, glyph) {
+    const heading = node(tag, '');
+    heading.append(icon(glyph), document.createTextNode(title));
+    return heading;
+}
+
+function detailPanel(title, glyph, items) {
+    const visible = items.filter(([, value]) => value);
+    if (!visible.length) return null;
+    const panel = node('section', 'member-card-panel');
+    panel.append(titled('h3', title, glyph));
+    const details = node('dl', '');
+    for (const [label, value, symbol, tone] of visible) {
+        const row = node('div', 'member-card-detail');
+        const term = node('dt', '');
+        const badge = node('span', 'member-card-symbol ' + tone);
+        badge.append(icon(symbol));
+        term.append(badge, document.createTextNode(label));
+        row.append(term, node('dd', '', value));
+        details.append(row);
+    }
+    panel.append(details);
+    return panel;
+}
+
+function contactLink(label, style, glyph, href) {
+    const link = node('a', 'member-card-contact ' + style);
+    link.href = href;
+    link.title = label;
+    link.setAttribute('aria-label', label);
+    link.append(icon(glyph));
+    return link;
+}
+
+let dialog;
+let returnFocus;
+
+export function resetProfileCard() {
+    if (dialog?.open) dialog.close();
+    dialog?.replaceChildren();
+    returnFocus = null;
+}
+
+export function showProfileCard(person, { opener, generation, relations = [] } = {}) {
+    if (!dialog) {
+        dialog = node('dialog', 'member-card-dialog');
+        dialog.setAttribute('aria-labelledby', 'member-card-name');
+        dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+        dialog.addEventListener('close', () => returnFocus?.()?.focus({ preventScroll: true }));
+        document.body.append(dialog);
+    }
+    if (!dialog.open) returnFocus = typeof opener === 'function' ? opener : () => opener;
+
+    const shell = node('article', 'member-card');
+    const banner = node('div', 'member-card-banner');
+    const close = node('button', 'member-card-close', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close profile');
+    close.addEventListener('click', () => dialog.close());
+    banner.append(close);
+
+    const body = node('div', 'member-card-body');
+    const intro = node('header', 'member-card-intro');
+    const avatar = node('div', 'member-card-avatar');
+    const source = safeProfilePhoto(person.photo);
+    if (source) {
+        const image = node('img', '');
+        image.alt = '';
+        image.referrerPolicy = 'no-referrer';
+        image.src = source;
+        avatar.append(image);
+    } else {
+        avatar.textContent = person.name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('');
+        avatar.setAttribute('aria-hidden', 'true');
+    }
+    const identity = node('div', 'member-card-identity');
+    const heading = node('h2', '', person.name);
+    heading.id = 'member-card-name';
+    identity.append(heading);
+    if (person.nameMl && person.nameMl !== person.name) identity.append(node('p', '', person.nameMl));
+    const tags = node('div', 'member-card-tags');
+    if (generation || person.generation) tags.append(node('span', '', generation || person.generation));
+    if (person.branch) {
+        const branch = node('span', 'member-card-branch');
+        branch.append(icon('sitemap'), document.createTextNode(person.branch));
+        tags.append(branch);
+    }
+    identity.append(tags);
+    intro.append(avatar, identity);
+    const contacts = node('div', 'member-card-contacts');
+    const phone = String(person.phone ?? '').replace(/[^0-9+]/g, '');
+    if (/^\+?\d{6,16}$/.test(phone)) {
+        contacts.append(contactLink('Call ' + person.name, 'member-card-call', 'phone', 'tel:' + phone));
+    }
+    const email = String(person.email ?? '').trim();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        contacts.append(contactLink('Email ' + person.name, 'member-card-email', 'envelope', 'mailto:' + encodeURIComponent(email).replace('%40', '@')));
+    }
+    if (contacts.childElementCount) intro.append(contacts);
+    body.append(intro);
+
+    const panels = node('div', 'member-card-panels');
+    for (const panel of [
+        detailPanel('Personal details', 'id-card', [
+            ['Date of birth', person.dob, 'cake-candles', 'gold'],
+            ['Marital status', person.maritalStatus, 'heart', 'rose'],
+            ['Blood group', person.bloodGroup, 'droplet', 'blue']
+        ]),
+        detailPanel('Professional', 'briefcase', [
+            ['Occupation', person.occupation, 'laptop-code', 'maroon'],
+            ['Location', person.address || person.hometown, 'building', 'slate']
+        ])
+    ]) if (panel) panels.append(panel);
+    if (panels.childElementCount) body.append(panels);
+
+    if (person.about) {
+        const about = node('section', 'member-card-about');
+        about.append(titled('h3', 'About', 'quote-left'), node('p', '', person.about));
+        body.append(about);
+    }
+    if (!panels.childElementCount && !person.about && !contacts.childElementCount) {
+        body.append(node('p', 'member-card-empty', 'No additional profile details are available to you.'));
+    }
+    for (const section of relations) if (section) body.append(section);
+    shell.append(banner, body);
+    dialog.replaceChildren(shell);
+    if (!dialog.open) dialog.showModal();
+    close.focus({ preventScroll: true });
+}
