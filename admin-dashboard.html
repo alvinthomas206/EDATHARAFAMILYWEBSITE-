@@ -204,6 +204,7 @@
                             </div>
                             
                             <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+                                <label class="mr-auto flex items-center gap-2 text-sm text-gray-700"><input id="member-share-details" type="checkbox" checked> Share profile details with approved relatives after approval</label>
                                 <button type="reset" class="px-6 py-2.5 border border-gray-300 text-gray-700 font-medium rounded-xl hover:bg-gray-50 transition-colors text-sm">Clear Form</button>
                                 <button type="submit" id="save-member-btn" class="px-6 py-2.5 bg-maroon text-white font-medium rounded-xl hover:bg-red-800 shadow-md hover:shadow-lg transition-all text-sm flex items-center gap-2"><i class="fa-solid fa-floppy-disk"></i> Save Member</button>
                             </div>
@@ -477,7 +478,7 @@
         <img id="lightbox-img" src="" class="max-w-[90vw] max-h-[90vh] object-contain relative z-10 shadow-2xl rounded-sm scale-95 transition-transform duration-300">
     </div>
     <script type="module">
-        import { addMember, directoryEntry, isAdmin, profileThumbnail, refreshMemberListings, saveProfile, setMembership } from './js/membership.js?v=20261202-directory';
+        import { addMember, directoryEntry, initialProfileSharing, isAdmin, profileThumbnail, refreshMemberListings, saveProfile, setMembership } from './js/membership.js?v=20261202-chat';
         import { resetProfileCard, showProfileCard } from './js/profile-dialog.js?v=20261202-country-card';
         import { loadFamilyTools } from './js/admin-family.js';
         import { loadTreeEditor } from './js/admin-tree.js?v=20261202-community';
@@ -848,6 +849,7 @@
 
         // Save member data to Firestore
         await addMember({
+            ...initialProfileSharing(document.getElementById('member-share-details').checked),
             fullName: document.getElementById('member-name').value,
             branch: document.getElementById('member-branch').value,
             generation: document.getElementById('member-gen').value,
@@ -862,7 +864,6 @@
             country: document.getElementById('member-country').value.trim(),
             about: document.getElementById('member-about').value,
             photoUrl,
-            sharePhone: false,
             sharePhoto: false,
             membershipStatus: 'pending',
             createdAt: new Date().toISOString()

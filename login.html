@@ -194,7 +194,8 @@
                         </div>
                         <label class="grid gap-1"><span data-copy="signupAbout">About me</span><textarea id="about" maxlength="1200" rows="3" class="w-full border rounded-lg px-3 py-3"></textarea></label>
                         <label class="flex items-start gap-2 text-sm text-gray-700"><input type="checkbox" id="signup-share-photo" class="mt-1" checked><span data-copy="signupSharePhoto">Show my photo to registered relatives and on my family tree entry once my account is matched.</span></label>
-                        <p class="text-sm text-gray-600" data-copy="signupPrivacy">Registered relatives can see your name, branch, hometown, country and generation. Phone numbers stay private unless you choose to share yours.</p>
+                        <label class="flex items-start gap-2 text-sm text-gray-700"><input type="checkbox" id="signup-share-details" class="mt-1" checked><span data-copy="signupShareDetails">After approval, share my phone, email, full address, birth date, marital status, blood group, occupation, and About with approved relatives.</span></label>
+                        <p class="text-sm text-gray-600" data-copy="signupPrivacy">Registered relatives can see your name, branch, hometown, country and generation. You can change individual sharing options in Edit Profile.</p>
                     </div>
                     <div id="email-field">
                         <label class="block text-sm font-medium text-gray-700 mb-1" data-copy="email" for="email">Email Address</label>
@@ -243,6 +244,6 @@
     <!-- Shared Firebase config and Auth State listener -->
     <script type="module" src="js/auth-state.js"></script>
     
-    <script type="module" src="js/member-login.js?v=20261202-directory"></script>
+    <script type="module" src="js/member-login.js?v=20261202-chat"></script>
 </body>
 </html>

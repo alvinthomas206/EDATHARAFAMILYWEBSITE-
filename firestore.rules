@@ -126,12 +126,11 @@ service cloud.firestore {
         && request.resource.data.requestedAt == request.time && profileValid(request.resource.data)
         && uploadedProfilePhoto(request.resource.data.get('photoUrl', ''))
         && signupDetailsValid(request.resource.data)
-        && request.resource.data.get('sharePhone', false) == false
         && keepsListingsCurrent(uid, request.resource.data)
         && request.resource.data.keys().hasOnly(['uid', 'email', 'createdAt', 'membershipStatus',
           'requestedAt', 'fullName', 'nameMl', 'branch', 'hometown', 'country', 'phone', 'address', 'occupation',
           'generation', 'bloodGroup', 'dob', 'maritalStatus', 'gender', 'about', 'privatePhoto', 'photoUrl',
-          'sharePhone', 'sharePhoto', 'shareSignupPhoto']));
+          'sharePhone', 'shareEmail', 'shareAddress', 'sharePersonalDetails', 'shareProfileDetails', 'sharePhoto', 'shareSignupPhoto']));
       allow update: if admin() || (owner(uid) && profileValid(request.resource.data)
         && keepsListingsCurrent(uid, request.resource.data)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([

@@ -49,6 +49,20 @@ export function canBrowseSignups(uid, profile) {
     return profile?.uid === uid && ['pending', 'approved'].includes(profile.membershipStatus || 'pending');
 }
 
+export function canUseMemberTools(user, profile, admin) {
+    const email = normalizeMemberEmail(user.email);
+    return admin || profile?.membershipStatus === 'approved' || canBrowseSignups(user.uid, profile)
+        || Boolean(profile && !profile.uid && email && normalizeMemberEmail(profile.email) === email
+            && ['pending', 'approved'].includes(profile.membershipStatus || 'pending'));
+}
+
+export function initialProfileSharing(enabled = true) {
+    return {
+        sharePhone: enabled, shareEmail: enabled, shareAddress: enabled,
+        sharePersonalDetails: enabled, shareProfileDetails: enabled
+    };
+}
+
 export async function saveProfile(uid, changes) {
     const member = memberRef(uid);
     await runTransaction(db, async (transaction) => {
@@ -64,13 +78,13 @@ export async function submitMembership(user, details) {
         const existing = await transaction.get(member);
         if (existing.exists()) return;
         const profile = {
+            ...initialProfileSharing(),
             ...details,
             uid: user.uid,
             email: user.email,
             createdAt: new Date().toISOString(),
             membershipStatus: 'pending',
-            requestedAt: serverTimestamp(),
-            sharePhone: false
+            requestedAt: serverTimestamp()
         };
         transaction.set(member, profile);
         writeSharedListings(transaction, member, profile);
@@ -80,6 +94,7 @@ export async function submitMembership(user, details) {
 export async function addMember(profile) {
     const member = doc(collection(db, 'members'));
     const batch = writeBatch(db);
+    profile = { ...initialProfileSharing(), ...profile };
     batch.set(member, profile);
     writeSharedListings(batch, member, profile);
     await batch.commit();

@@ -1,11 +1,10 @@
 import { auth, db } from './firebase-config.js';
-import { canBrowseSignups, isAdmin, memberProfile, normalizeMemberEmail, profileThumbnail, saveProfile } from './membership.js?v=20261202-directory';
+import { canBrowseSignups, canUseMemberTools, isAdmin, memberProfile, profileThumbnail, saveProfile } from './membership.js?v=20261202-chat';
 import { refreshFamilyLanguage, translate } from './family-language.js?v=20261202-country';
 import { profilePhoto, sharesFamilyPhoto } from './profile-photo.js';
 import { memberCountry } from './member-location.js';
 import { syncMyTreeAccount } from './tree-account.js?v=20261202-community';
 import { connectDates, setDateProfile } from './member-dates.js';
-import { setChatAccount } from './member-chat.js';
 import { onAuthStateChanged, sendEmailVerification, signOut } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js';
 import { collection, getDocs, limit, orderBy, query } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
@@ -138,7 +137,6 @@ onAuthStateChanged(auth, async (user) => {
     const community = byId('member-community');
     community.hidden = true;
     profile = null;
-    setChatAccount(null);
     setDateProfile(null);
     connectDates(null);
     if (!user) {
@@ -154,11 +152,7 @@ onAuthStateChanged(auth, async (user) => {
         profile = data;
         const fullAccess = data?.membershipStatus === 'approved' || admin;
         const registered = canBrowseSignups(user.uid, data);
-        const email = normalizeMemberEmail(user.email);
-        const legacyRegistered = data && !data.uid && email && normalizeMemberEmail(data.email) === email
-            && ['pending', 'approved'].includes(data.membershipStatus || 'pending');
-        if (fullAccess || registered || legacyRegistered) {
-            setChatAccount(user.uid, data?.fullName || 'Family committee');
+        if (canUseMemberTools(user, data, admin)) {
             setDateProfile(data);
             connectDates(user.uid);
             community.hidden = false;
@@ -238,7 +232,6 @@ form.addEventListener('submit', async (event) => {
         if (auth.currentUser?.uid !== uid) return;
         profile = { ...profile, ...updates };
         if (!byId('member-community').hidden) {
-            setChatAccount(uid, profile.fullName);
             setDateProfile(profile);
         }
         imageInput.value = '';

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#800000">
+    <title>General Family Chat | Edathara Kudumbayogam</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/edathara-192.png">
+    <link rel="stylesheet" href="family-chat.css">
+    <script src="js/pwa.js" defer></script>
+</head>
+<body>
+    <header class="chat-nav">
+        <div class="chat-nav-inner">
+            <a class="chat-brand" href="index.html"><img src="logo.png" height="36" alt=""> Edathara</a>
+            <a class="chat-back" href="members.html">← Members Area</a>
+        </div>
+    </header>
+    <main class="chat-shell">
+        <header class="chat-title">
+            <h1>General family chat</h1>
+        </header>
+        <div class="chat-status" role="status">
+            <p id="family-chat-status">Checking your membership…</p>
+            <button id="family-chat-retry" type="button" hidden>Try again</button>
+        </div>
+        <ol id="family-chat-messages" class="chat-messages" aria-label="Recent chat messages" hidden></ol>
+        <form id="family-chat-form" class="chat-composer" hidden>
+            <label for="chat-message">Message</label>
+            <textarea id="chat-message" name="message" rows="2" maxlength="1000" placeholder="Write a message…" required></textarea>
+            <button type="submit" disabled>Send</button>
+        </form>
+    </main>
+    <script type="module" src="js/member-chat.js?v=20261202-chat"></script>
+</body>
+</html>

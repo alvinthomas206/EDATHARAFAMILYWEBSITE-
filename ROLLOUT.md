@@ -40,7 +40,8 @@ Member accounts stay in `members`. The directory reads shared fields from docume
 
 ## Chat, wishes, and mobile installation
 
-- In the Members Area, open **General family chat** using two registered accounts. Send a message from one account and confirm it appears on the other. Messages use the sender’s saved name and their shared signup photo when available.
+- In the Members Area, open **General family chat** using two registered accounts. Send a message from one account and confirm it appears on the other. The full-page chat uses the sender’s saved name and an available profile photo shared with the viewer.
+- New profiles default to sharing contact, personal, and professional details with approved relatives after approval. A member can turn this off during signup or change individual options in **Edit Profile**. Existing profiles keep their saved choices.
 - In **Birthdays and important dates**, a member’s birthday wish uses the month and day of their own profile’s date of birth. Custom dates are private and can repeat yearly or be one-time. Check a date set to today and verify it displays a wish.
 - On the live HTTPS site, use the browser’s install option to add **Edathara** to the home screen. Open it and verify it starts at the Members Area. The offline page and app assets are cached. Chat, date records, and member profiles require a connection.
 - Run **Refresh directory from members** and **Refresh account matches** after deployment to update older signup records and tree links.

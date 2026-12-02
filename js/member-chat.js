@@ -1,10 +1,12 @@
-import { db } from './firebase-config.js';
-import { safeProfilePhoto } from './profile-photo.js';
+import { auth, db } from './firebase-config.js';
+import { canUseMemberTools, isAdmin, memberProfile } from './membership.js?v=20261202-chat';
+import { profilePhoto, safeProfilePhoto } from './profile-photo.js';
+import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js';
 import { addDoc, collection, doc, getDocFromServer, limit, onSnapshot, orderBy, query, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
-const panel = document.getElementById('family-chat');
 const list = document.getElementById('family-chat-messages');
 const status = document.getElementById('family-chat-status');
+const retry = document.getElementById('family-chat-retry');
 const form = document.getElementById('family-chat-form');
 const message = form.elements.message;
 const send = form.querySelector('button[type="submit"]');
@@ -15,26 +17,40 @@ let account = null;
 let disconnect;
 let ready = false;
 let pending = false;
+let authRequest = 0;
 const avatarRequests = new Map();
+
+async function sharedAvatar(uid, viewer) {
+    if (uid === viewer.uid && viewer.photo) return viewer.photo;
+    const sources = viewer.fullAccess ? ['memberFamilyListing', 'memberSignupListing'] : ['memberSignupListing'];
+    for (const source of sources) {
+        try {
+            const snapshot = await getDocFromServer(doc(db, 'members', uid, source, 'profile'));
+            const photo = safeProfilePhoto(snapshot.data()?.photo);
+            if (photo) return photo;
+        } catch (error) {
+            if (error.code !== 'permission-denied') console.warn('Unable to load a chat avatar', error.code);
+        }
+    }
+    return '';
+}
 
 function senderAvatar(uid, name) {
     const avatar = document.createElement('span');
-    avatar.className = 'grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-amber-100 text-xs font-bold text-maroon';
+    avatar.className = 'chat-avatar';
     avatar.textContent = name.trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase();
     avatar.setAttribute('aria-hidden', 'true');
-    if (!avatarRequests.has(uid)) {
-        avatarRequests.set(uid, getDocFromServer(doc(db, 'members', uid, 'memberSignupListing', 'profile'))
-            .then((snapshot) => safeProfilePhoto(snapshot.data()?.photo)).catch(() => ''));
-    }
     const viewer = account;
+    if (!avatarRequests.has(uid)) avatarRequests.set(uid, sharedAvatar(uid, viewer));
     avatarRequests.get(uid).then((photo) => {
-        if (!photo || account !== viewer || !panel.open) return;
+        if (!photo || account !== viewer) return;
         const image = document.createElement('img');
-        image.src = photo;
         image.alt = '';
         image.referrerPolicy = 'no-referrer';
-        image.className = 'h-full w-full object-cover';
-        image.addEventListener('load', () => avatar.replaceChildren(image), { once: true });
+        image.addEventListener('load', () => {
+            if (account === viewer) avatar.replaceChildren(image);
+        }, { once: true });
+        image.src = photo;
     });
     return avatar;
 }
@@ -44,21 +60,21 @@ function renderMessages(snapshot) {
     list.replaceChildren(...[...snapshot.docs].reverse().map((row) => {
         const { name, text, uid, createdAt } = row.data({ serverTimestamps: 'estimate' });
         const item = document.createElement('li');
-        item.className = 'flex items-start gap-2';
+        item.className = 'chat-message';
         const bubble = document.createElement('div');
-        bubble.className = 'min-w-0 max-w-full rounded-xl border border-gray-100 bg-white px-3 py-2';
+        bubble.className = 'chat-bubble';
         const heading = document.createElement('p');
-        heading.className = 'break-words text-xs font-bold text-maroon';
+        heading.className = 'chat-sender';
         heading.textContent = name + (uid === account.uid ? ' (you)' : '');
         const body = document.createElement('p');
-        body.className = 'whitespace-pre-wrap break-words text-sm text-gray-800';
+        body.className = 'chat-text';
         body.textContent = text;
         bubble.append(heading, body);
         if (createdAt) {
             const time = document.createElement('time');
             const date = createdAt.toDate();
             time.dateTime = date.toISOString();
-            time.className = 'block text-xs text-gray-500';
+            time.className = 'chat-time';
             time.textContent = timestampFormat.format(date);
             bubble.append(time);
         }
@@ -76,11 +92,13 @@ function listen() {
     list.replaceChildren();
     avatarRequests.clear();
     status.textContent = '';
-    if (!panel.open || !account) return;
+    retry.hidden = true;
+    list.hidden = form.hidden = !account;
+    if (!account) return;
     status.textContent = 'Connecting to family chat…';
-    const uid = account.uid;
+    const viewer = account;
     disconnect = onSnapshot(latest, { includeMetadataChanges: true }, (snapshot) => {
-        if (account?.uid !== uid || !panel.open) return;
+        if (account !== viewer) return;
         if (snapshot.metadata.fromCache && !ready) {
             status.textContent = 'Waiting for a connection to family chat…';
             return;
@@ -91,25 +109,49 @@ function listen() {
         status.textContent = ready ? (snapshot.empty ? 'No messages yet.' : '') : 'Reconnecting to family chat…';
     }, (error) => {
         console.error(error);
-        if (account?.uid !== uid) return;
+        if (account !== viewer) return;
         list.replaceChildren();
         ready = false;
         send.disabled = true;
-        status.textContent = 'Could not open chat. Close this section and reopen it to retry.';
+        status.textContent = 'Could not open chat.';
+        retry.hidden = false;
     });
 }
 
-export function setChatAccount(uid, name) {
-    const changed = uid !== account?.uid;
-    account = uid ? { uid, name } : null;
-    if (changed) {
-        pending = false;
-        form.reset();
+async function openChat(user) {
+    const request = ++authRequest;
+    account = null;
+    pending = false;
+    form.reset();
+    listen();
+    if (!user) {
+        location.replace('login.html?next=chat');
+        return;
+    }
+    status.textContent = 'Checking your membership…';
+    try {
+        const [profile, admin] = await Promise.all([memberProfile(user), isAdmin(user)]);
+        if (request !== authRequest || auth.currentUser?.uid !== user.uid) return;
+        if (!canUseMemberTools(user, profile, admin)) {
+            status.textContent = 'General family chat is available to registered family members.';
+            return;
+        }
+        account = { uid: user.uid, name: profile?.fullName || 'Family committee', photo: profilePhoto(profile),
+            fullAccess: admin || profile?.membershipStatus === 'approved' };
         listen();
+    } catch (error) {
+        console.error(error);
+        if (request !== authRequest) return;
+        status.textContent = 'Could not check your membership.';
+        retry.hidden = false;
     }
 }
 
-panel.addEventListener('toggle', listen);
+onAuthStateChanged(auth, openChat);
+retry.addEventListener('click', () => {
+    if (account) listen();
+    else void openChat(auth.currentUser);
+});
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!account || !ready || pending) return;

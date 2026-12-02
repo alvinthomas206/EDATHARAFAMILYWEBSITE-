@@ -1,6 +1,6 @@
 import { auth } from './firebase-config.js';
-import { profileThumbnail, submitMembership } from './membership.js?v=20261202-directory';
-import { translate } from './family-language.js?v=20261202-country';
+import { initialProfileSharing, profileThumbnail, submitMembership } from './membership.js?v=20261202-chat';
+import { translate } from './family-language.js?v=20261202-chat';
 import {
     createUserWithEmailAndPassword, sendPasswordResetEmail, signInWithEmailAndPassword
 } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js';
@@ -17,7 +17,7 @@ const photo = byId('signup-photo');
 const preview = byId('signup-photo-preview');
 const photoIcon = byId('signup-photo-icon');
 const params = new URLSearchParams(location.search);
-const destinations = { directory: 'directory.html', tree: 'family-tree.html', events: 'events.html' };
+const destinations = { directory: 'directory.html', tree: 'family-tree.html', events: 'events.html', chat: 'chat.html' };
 let joining = params.has('join');
 let recovering = false;
 let busy = false;
@@ -98,6 +98,7 @@ form.addEventListener('submit', async (event) => {
             }
             const user = auth.currentUser || (await createUserWithEmailAndPassword(auth, email.value.trim(), password.value)).user;
             await submitMembership(user, {
+                ...initialProfileSharing(byId('signup-share-details').checked),
                 fullName: name.value.trim(),
                 nameMl: byId('name-ml').value.trim(),
                 phone: phone.value.trim(),
