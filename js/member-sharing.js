@@ -30,7 +30,7 @@ export function sharedListings(uid, profile) {
     const registered = profile.uid === uid || (!profile.uid && !profile.membershipStatus && !!profile.email?.trim());
     const basic = {
         fullName: profile.fullName, nameMl: profile.nameMl || '', branch: profile.branch || '',
-        hometown: profile.hometown || '', generation: profile.generation || ''
+        hometown: profile.hometown || '', country: profile.country || '', generation: profile.generation || ''
     };
     const photo = profilePhoto(profile);
     const familyPhoto = sharesFamilyPhoto(profile) ? photo : '';

@@ -1,6 +1,6 @@
 import { db } from './firebase-config.js';
-import { directoryEntry } from './membership.js?v=20261202-community';
-import { familyListing, signupListing } from './member-sharing.js?v=20261202-community';
+import { directoryEntry } from './membership.js?v=20261202-country';
+import { familyListing, signupListing } from './member-sharing.js?v=20261202-country';
 import { collection, collectionGroup, getDocsFromServer } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
 async function readGroup(name) {

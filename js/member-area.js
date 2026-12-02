@@ -1,7 +1,8 @@
 import { auth, db } from './firebase-config.js';
-import { canBrowseSignups, isAdmin, memberProfile, normalizeMemberEmail, profileThumbnail, saveProfile } from './membership.js?v=20261202-community';
-import { refreshFamilyLanguage, translate } from './family-language.js';
+import { canBrowseSignups, isAdmin, memberProfile, normalizeMemberEmail, profileThumbnail, saveProfile } from './membership.js?v=20261202-country';
+import { refreshFamilyLanguage, translate } from './family-language.js?v=20261202-country';
 import { profilePhoto, sharesFamilyPhoto } from './profile-photo.js';
+import { memberCountry } from './member-location.js';
 import { syncMyTreeAccount } from './tree-account.js?v=20261202-community';
 import { connectDates, setDateProfile } from './member-dates.js';
 import { setChatAccount } from './member-chat.js';
@@ -15,7 +16,7 @@ const modal = byId('edit-profile-modal');
 const fields = {
     fullname: 'fullName', 'name-ml': 'nameMl', phone: 'phone', branch: 'branch', address: 'address', occupation: 'occupation',
     generation: 'generation', 'blood-group': 'bloodGroup', dob: 'dob', 'marital-status': 'maritalStatus',
-    gender: 'gender', hometown: 'hometown', about: 'about'
+    gender: 'gender', hometown: 'hometown', country: 'country', about: 'about'
 };
 let profile = null;
 let previewPhoto = '';
@@ -99,6 +100,7 @@ function renderProfile() {
     byId('profile-summary-initial').classList.toggle('hidden', !!photo);
     byId('edit-photo-preview').src = photo || 'logo.png';
     for (const [id, key] of Object.entries(fields)) byId('edit-' + id).value = profile?.[key] || '';
+    if (profile) byId('edit-country').value = memberCountry(profile);
     byId('edit-share-phone').checked = profile?.sharePhone === true;
     byId('edit-share-email').checked = profile?.shareEmail === true;
     byId('edit-share-personal-details').checked = profile?.sharePersonalDetails === true;

@@ -191,6 +191,10 @@
                                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Address Location</label>
                                         <input type="text" id="member-address" class="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-maroon/20 focus:border-maroon transition-all text-sm" placeholder="City, Country">
                                     </div>
+                                    <label class="grid gap-1 md:col-span-2">
+                                        <span class="text-xs font-bold uppercase tracking-wide text-gray-700">Country (optional)</span>
+                                        <input id="member-country" autocomplete="country-name" maxlength="64" class="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm">
+                                    </label>
                                     
                                     <div class="md:col-span-2">
                                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">About Member</label>
@@ -470,7 +474,7 @@
         <img id="lightbox-img" src="" class="max-w-[90vw] max-h-[90vh] object-contain relative z-10 shadow-2xl rounded-sm scale-95 transition-transform duration-300">
     </div>
     <script type="module">
-        import { addMember, directoryEntry, isAdmin, profileThumbnail, refreshMemberListings, saveProfile, setMembership } from './js/membership.js?v=20261202-community';
+        import { addMember, directoryEntry, isAdmin, profileThumbnail, refreshMemberListings, saveProfile, setMembership } from './js/membership.js?v=20261202-country';
         import { resetProfileCard, showProfileCard } from './js/profile-dialog.js?v=20261130-profile-details';
         import { loadFamilyTools } from './js/admin-family.js';
         import { loadTreeEditor } from './js/admin-tree.js?v=20261202-community';
@@ -849,6 +853,7 @@
             maritalStatus: document.getElementById('member-marital').value,
             occupation: document.getElementById('member-occupation').value,
             address: document.getElementById('member-address').value,
+            country: document.getElementById('member-country').value.trim(),
             about: document.getElementById('member-about').value,
             photoUrl,
             sharePhone: false,

@@ -1,8 +1,8 @@
 import { auth } from './firebase-config.js';
-import { canBrowseSignups, directoryEntry, isAdmin, memberProfile, normalizeMemberEmail } from './membership.js?v=20261202-community';
-import { readMemberListings } from './member-listings.js?v=20261202-community';
+import { canBrowseSignups, directoryEntry, isAdmin, memberProfile, normalizeMemberEmail } from './membership.js?v=20261202-country';
+import { readMemberListings } from './member-listings.js?v=20261202-country';
 import { resetProfileCard, showProfileCard } from './profile-dialog.js?v=20261130-profile-details';
-import { translate } from './family-language.js?v=20261130-card';
+import { translate } from './family-language.js?v=20261202-country';
 import { safeProfilePhoto } from './profile-photo.js';
 import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js';
 
@@ -71,7 +71,7 @@ function card(person) {
     const info = node('div', '', 'directory-card-info');
     info.append(
         infoRow('fa-briefcase', 'directoryOccupation', person.occupation),
-        infoRow('fa-location-dot', 'directoryLocation', person.hometown)
+        infoRow('fa-location-dot', 'directoryCountry', person.country)
     );
     const open = node('button', translate('directoryViewProfile'), 'directory-profile-button');
     open.type = 'button';
@@ -95,7 +95,7 @@ function render() {
     membersLink.hidden = !['directoryNeedsProfile', 'directoryProfileUnavailable'].includes(statusKey);
     const terms = nameKey(filters.search).trim().split(/\s+/).filter(Boolean);
     const matches = profiles.filter((person) => {
-        const haystack = nameKey([person.fullName, person.nameMl, person.branch, person.hometown, person.occupation].join(' '));
+        const haystack = nameKey([person.fullName, person.nameMl, person.branch, person.hometown, person.country, person.occupation].join(' '));
         return (!filters.branch || person.branch === filters.branch)
             && (!filters.generation || nameKey(person.generation).trim() === filters.generation)
             && (!selectedId || person.id === selectedId) && terms.every((term) => haystack.includes(term));

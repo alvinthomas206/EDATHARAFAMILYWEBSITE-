@@ -1,6 +1,6 @@
 import { auth } from './firebase-config.js';
-import { profileThumbnail, submitMembership } from './membership.js?v=20261202-community';
-import { translate } from './family-language.js';
+import { profileThumbnail, submitMembership } from './membership.js?v=20261202-country';
+import { translate } from './family-language.js?v=20261202-country';
 import {
     createUserWithEmailAndPassword, sendPasswordResetEmail, signInWithEmailAndPassword
 } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js';
@@ -104,6 +104,7 @@ form.addEventListener('submit', async (event) => {
                 address: byId('address').value.trim(),
                 branch: branch.value.trim(),
                 hometown: byId('hometown').value.trim(),
+                country: byId('country').value.trim(),
                 occupation: byId('occupation').value.trim(),
                 generation: byId('generation').value,
                 bloodGroup: byId('blood-group').value,

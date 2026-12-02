@@ -19,6 +19,7 @@ service cloud.firestore {
         && data.get('nameMl', '') is string && data.get('nameMl', '').size() <= 120
         && data.branch is string && data.branch.size() > 0 && data.branch.size() <= 100
         && data.get('hometown', '') is string && data.get('hometown', '').size() <= 100
+        && data.get('country', '') is string && data.get('country', '').size() <= 64
         && data.get('phone', '') is string && data.get('phone', '').size() <= 40
         && data.get('sharePhone', false) is bool && data.get('sharePhoto', false) is bool
         && data.get('shareSignupPhoto', false) is bool && data.get('shareProfileDetails', false) is bool
@@ -87,12 +88,13 @@ service cloud.firestore {
       let visible = family ? familyPhoto : profile.get('shareSignupPhoto', legacyPhoto);
       let basic = basicListing(profile, visible ? photo : '');
       return family && profile.get('membershipStatus', '') == 'pending' ? record == { 'photo': visible ? photo : '' }
-        : family ? record.diff(basic).affectedKeys().hasOnly([
-          'phone', 'occupation', 'about', 'email', 'address', 'dob', 'maritalStatus', 'bloodGroup'])
+        : record.get('country', profile.get('country', '')) == profile.get('country', '') && (family ? record.diff(basic).affectedKeys().hasOnly([
+          'country', 'phone', 'occupation', 'about', 'email', 'address', 'dob', 'maritalStatus', 'bloodGroup'])
         && matchesPersonalDetails(profile, record)
         && record.phone == (profile.get('sharePhone', false) ? profile.get('phone', '') : '')
         && record.occupation == (profile.get('shareProfileDetails', false) ? profile.get('occupation', '') : '')
-        && record.about == (profile.get('shareProfileDetails', false) ? profile.get('about', '') : '') : record == basic;
+        && record.about == (profile.get('shareProfileDetails', false) ? profile.get('about', '') : '')
+        : record.diff(basic).affectedKeys().hasOnly(['country']));
     }
     function keepsListingCurrent(path, profile, eligible, family) {
       return existsAfter(path) ? eligible && matchesListing(profile, getAfter(path).data, family)
@@ -125,14 +127,14 @@ service cloud.firestore {
         && request.resource.data.get('sharePhone', false) == false
         && keepsListingsCurrent(uid, request.resource.data)
         && request.resource.data.keys().hasOnly(['uid', 'email', 'createdAt', 'membershipStatus',
-          'requestedAt', 'fullName', 'nameMl', 'branch', 'hometown', 'phone', 'address', 'occupation',
+          'requestedAt', 'fullName', 'nameMl', 'branch', 'hometown', 'country', 'phone', 'address', 'occupation',
           'generation', 'bloodGroup', 'dob', 'maritalStatus', 'gender', 'about', 'privatePhoto', 'photoUrl',
           'sharePhone', 'sharePhoto', 'shareSignupPhoto']));
       allow update: if admin() || (owner(uid) && profileValid(request.resource.data)
         && keepsListingsCurrent(uid, request.resource.data)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'fullName', 'nameMl', 'phone', 'branch', 'address', 'occupation', 'generation', 'bloodGroup',
-          'dob', 'maritalStatus', 'gender', 'about', 'hometown', 'sharePhone', 'sharePhoto', 'shareSignupPhoto',
+          'dob', 'maritalStatus', 'gender', 'about', 'hometown', 'country', 'sharePhone', 'sharePhoto', 'shareSignupPhoto',
           'shareProfileDetails', 'shareEmail', 'sharePersonalDetails', 'shareAddress', 'privatePhoto', 'photoUrl', 'showAnnouncements'])
         && request.resource.data.get('occupation', '') is string && request.resource.data.get('occupation', '').size() <= 120
         && request.resource.data.get('about', '') is string && request.resource.data.get('about', '').size() <= 1200

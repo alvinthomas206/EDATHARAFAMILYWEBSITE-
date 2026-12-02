@@ -1,6 +1,7 @@
 import { collection, doc, getDocFromServer, getDocsFromServer, serverTimestamp, runTransaction, writeBatch } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 import { db } from './firebase-config.js';
-import { familyCardFields, writeSharedListings } from './member-sharing.js?v=20261202-community';
+import { familyCardFields, writeSharedListings } from './member-sharing.js?v=20261202-country';
+import { memberCountry } from './member-location.js';
 
 export function memberRef(uid) {
     return doc(db, 'members', uid);
@@ -37,6 +38,7 @@ export function directoryEntry(profile, includePrivate = false) {
         nameMl: profile.nameMl || '',
         branch: profile.branch,
         hometown: profile.hometown || '',
+        country: memberCountry(profile),
         generation: profile.generation || '',
         ...familyCardFields(profile, includePrivate)
     };
@@ -87,7 +89,14 @@ export async function refreshMemberListings() {
     for (const { ref } of snapshot.docs) {
         await runTransaction(db, async (transaction) => {
             const current = await transaction.get(ref);
-            writeSharedListings(transaction, ref, current.data());
+            const profile = current.data();
+            const country = profile ? memberCountry(profile) : '';
+            if (country && typeof profile.country !== 'string' && profile.membershipStatus !== 'declined') {
+                transaction.update(ref, { country });
+                writeSharedListings(transaction, ref, { ...profile, country });
+            } else {
+                writeSharedListings(transaction, ref, profile);
+            }
         });
     }
     return snapshot.size;
