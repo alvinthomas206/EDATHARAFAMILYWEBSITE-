@@ -124,7 +124,7 @@ export function showProfileCard(person, { opener, generation, relations = [] } =
         detailPanel(person.occupation || person.address || person.hometown ? 'Professional' : 'Location', 'briefcase', [
             ['Occupation', person.occupation, 'laptop-code', 'maroon'],
             ['Location', person.address || person.hometown, 'building', 'slate'],
-            ['Country', person.country || 'Country not provided', 'globe', 'slate']
+            ['Country', typeof person.country === 'string' ? person.country.trim() : '', 'globe', 'slate']
         ])
     ]) if (panel) panels.append(panel);
     if (panels.childElementCount) body.append(panels);

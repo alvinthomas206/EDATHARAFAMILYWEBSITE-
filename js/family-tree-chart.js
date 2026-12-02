@@ -1,6 +1,6 @@
 import { translate } from './family-language.js';
 import { safeProfilePhoto } from './profile-photo.js';
-import { resetProfileCard, showProfileCard } from './profile-dialog.js?v=20261202-country-card';
+import { resetProfileCard, showProfileCard } from './profile-dialog.js?v=20261202-country-optional';
 import { displayParentIds, linkedSpouse } from './tree-relationships.js';
 
 const chart = document.getElementById('sample-chart');
