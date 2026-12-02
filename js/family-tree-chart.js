@@ -1,8 +1,8 @@
 import { translate } from './family-language.js';
 import { safeProfilePhoto } from './profile-photo.js';
-import { resetProfileCard, showProfileCard } from './profile-dialog.js?v=20261202-chat-profile';
+import { resetProfileCard, showProfileCard } from './profile-dialog.js?v=20261202-profile-back';
 import { displayParentIds, linkedSpouse } from './tree-relationships.js';
-import { profileFamily, renderProfileFamily } from './profile-family.js?v=20261202-ancestor-photos';
+import { profileFamily, renderProfileFamily } from './profile-family.js?v=20261202-profile-back';
 
 const chart = document.getElementById('sample-chart');
 const viewport = document.getElementById('sample-viewport');
@@ -130,11 +130,13 @@ function renderLevel(households) {
     return list;
 }
 
-function renderProfile(person) {
+function renderProfile(person, returnTo) {
     showProfileCard(person, {
         opener: () => document.getElementById('sample-card-' + person.id)?.querySelector('.tree-person'),
         generation: generationLabel(person.generation),
-        relations: renderProfileFamily(profileFamily(person, byId), (relative) => select(relative, true))
+        back: Boolean(returnTo),
+        returnTo,
+        relations: renderProfileFamily(profileFamily(person, byId), (relative, trigger) => renderProfile(relative, trigger))
     });
 }
 

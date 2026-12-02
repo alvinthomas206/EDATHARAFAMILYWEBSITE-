@@ -33,6 +33,21 @@
     font-size: 1.45rem;
     font-weight: bold;
 }
+.member-card-back {
+    position: absolute;
+    top: .7rem;
+    left: clamp(1rem, 6vw, 2.5rem);
+    min-height: 2.75rem;
+    padding: .4rem .85rem;
+    border: 1px solid #fff8;
+    border-radius: 1rem;
+    background: #5d0000;
+    color: white;
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 700;
+    cursor: pointer;
+}
 .member-card-body { padding: 0 clamp(1rem, 6vw, 2.5rem) clamp(1rem, 6vw, 2.5rem); }
 .member-card-intro { display: flex; align-items: flex-start; gap: clamp(.5rem, 3vw, 1.5rem); flex-wrap: wrap; }
 .member-card-avatar {

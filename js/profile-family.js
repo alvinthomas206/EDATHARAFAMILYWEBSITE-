@@ -50,7 +50,7 @@ export function renderProfileFamily(groups, open) {
             }
             const button = document.createElement('button');
             button.type = 'button';
-            button.addEventListener('click', () => open(person));
+            button.addEventListener('click', () => open(person, button));
             const name = document.createElement('span');
             name.textContent = person.name;
             const photo = portraits && safeProfilePhoto(person.photo);

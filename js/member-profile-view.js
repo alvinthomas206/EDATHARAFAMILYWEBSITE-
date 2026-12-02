@@ -2,8 +2,8 @@ import { db } from './firebase-config.js';
 import { directoryEntry, memberRef } from './membership.js?v=20261202-chat';
 import { familyListing, listingRef, signupListing } from './member-sharing.js?v=20261202-directory';
 import { profilePhoto, safeProfilePhoto } from './profile-photo.js';
-import { isProfileCardOpen, resetProfileCard, showProfileCard } from './profile-dialog.js?v=20261202-chat-profile';
-import { profileFamily, renderProfileFamily } from './profile-family.js?v=20261202-ancestor-photos';
+import { activeProfileCard, resetProfileCard, showProfileCard } from './profile-dialog.js?v=20261202-profile-back';
+import { profileFamily, renderProfileFamily } from './profile-family.js?v=20261202-profile-back';
 import { collection, getDocFromServer, getDocsFromServer } from 'https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js';
 
 async function readListing(member, source) {
@@ -54,8 +54,10 @@ export function memberProfileView(viewer) {
         return avatars.get(uid);
     }
 
-    async function open(uid, name, { opener, details: known, relativeId, withinCard = false } = {}) {
+    async function open(uid, name, { opener, details: known, relativeId, returnTo } = {}) {
         const current = ++request;
+        const previous = returnTo ? activeProfileCard() : null;
+        if (returnTo && !previous) return;
         if (viewer.fullAccess && !tree) {
             tree = getDocsFromServer(collection(db, 'treePeople')).then((snapshot) =>
                 new Map(snapshot.docs.map((row) => [row.id, { ...row.data(), id: row.id }]))).catch(() => {
@@ -75,12 +77,14 @@ export function memberProfileView(viewer) {
             })));
             return { ...group, people };
         }));
-        if (current !== request || (withinCard && !isProfileCardOpen())) return;
+        if (current !== request || (previous && previous !== activeProfileCard())) return;
         showProfileCard({ ...details, name: details.fullName || person?.name || name,
             branch: details.branch || person?.branch, generation: details.generation || (person ? `Generation ${person.generation}` : '') }, {
             opener,
-            relations: renderProfileFamily(withPhotos, (relative) =>
-                void open(relative.accountUid, relative.name, { opener, relativeId: relative.id, withinCard: true }))
+            back: Boolean(previous),
+            returnTo,
+            relations: renderProfileFamily(withPhotos, (relative, trigger) =>
+                void open(relative.accountUid, relative.name, { opener, relativeId: relative.id, returnTo: trigger }))
         });
     }
 

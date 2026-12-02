@@ -124,6 +124,34 @@
             -ms-overflow-style: none;  /* IE and Edge */
             scrollbar-width: none;  /* Firefox */
         }
+        #mobile-navigation { display: none; }
+        @media (max-width: 1023px) {
+            #navbar { position: fixed; inset: 0 0 auto; z-index: 50; }
+            #home-navbar-row { display: flex; min-height: 5rem; align-items: center; justify-content: space-between; }
+            #nav-brand { display: flex; align-items: center; gap: .5rem; }
+            #nav-brand img, footer img { width: auto; height: 2.5rem; }
+            #home img { max-width: 100%; }
+            #home-desktop-menu { display: none; }
+            #mobile-navigation { display: block; }
+            #mobile-menu-btn {
+                display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .4rem .75rem;
+                list-style: none; border: 1px solid #efd5d5; border-radius: .6rem; background: #fff; color: #800000;
+                font-weight: 700; cursor: pointer;
+            }
+            #mobile-menu-btn::-webkit-details-marker { display: none; }
+            .home-menu-icon { width: 1rem; height: .7rem; border-block: 2px solid currentColor; }
+            .home-menu-icon::after { content: ''; display: block; margin-top: .22rem; border-top: 2px solid currentColor; }
+            #mobile-menu {
+                box-sizing: border-box; position: absolute; inset: 100% 0 auto; max-height: calc(100vh - 5rem); max-height: calc(100dvh - 5rem);
+                overflow-y: auto; overscroll-behavior: contain; background: #fff; border-top: 1px solid #e5e7eb;
+                box-shadow: 0 12px 28px #11182738;
+            }
+            #mobile-menu .mobile-link { display: block; min-height: 2.75rem; padding: .65rem .75rem; color: #1f2937; }
+            #mobile-menu #auth-btn-mobile { color: #800000; }
+            #mobile-menu #auth-btn-mobile.text-darkgreen { color: #006400; }
+            #mobile-menu-btn:focus-visible, #mobile-menu .mobile-link:focus-visible { outline: 2px solid #800000; outline-offset: -2px; }
+        }
+        @media (max-width: 639px) { #nav-brand span { display: none; } }
     </style>
     <meta name="theme-color" content="#800000">
     <link rel="manifest" href="manifest.json">
@@ -135,7 +163,7 @@
     <!-- 1. NAVBAR -->
     <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 bg-white/10 backdrop-blur-md border-b border-white/20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
+            <div id="home-navbar-row" class="flex justify-between items-center h-20">
                 <!-- Logo -->
                 <div class="flex-shrink-0 flex items-center">
                     <a href="index.html" class="text-xl md:text-2xl font-heading font-bold text-white tracking-wider flex items-center gap-2 drop-shadow-md transition-colors" id="nav-brand">
@@ -145,7 +173,7 @@
                 </div>
                 
                 <!-- Desktop Menu -->
-                <div class="hidden lg:flex space-x-1 items-center">
+                <div id="home-desktop-menu" class="hidden lg:flex space-x-1 items-center">
                     <a href="index.html" class="nav-link text-white hover:text-gold px-3 py-2 rounded-md text-sm font-medium transition-colors">Home</a>
                     <a href="about.html" class="nav-link text-white hover:text-gold px-3 py-2 rounded-md text-sm font-medium transition-colors">About</a>
                     <a href="family-tree.html" class="nav-link text-white hover:text-gold px-3 py-2 rounded-md text-sm font-medium transition-colors">Family Tree</a>
@@ -157,27 +185,22 @@
                     <a id="auth-btn-desktop" href="login.html" class="bg-maroon text-white hover:bg-maroon/90 px-5 py-2 rounded-full text-sm font-medium transition-all shadow-lg shadow-maroon/30 ml-2">Login</a>
                 </div>
 
-                <!-- Mobile menu button -->
-                <div class="lg:hidden flex items-center">
-                    <button id="mobile-menu-btn" class="text-white hover:text-gold focus:outline-none p-2">
-                        <i class="fa-solid fa-bars text-2xl"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Mobile Menu -->
-        <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-xl border-t border-gray-200 absolute w-full shadow-2xl">
-            <div class="px-4 pt-2 pb-6 space-y-1">
-                <a href="index.html" class="mobile-link block px-3 py-3 text-base font-medium text-maroon hover:bg-cream rounded-md">Home</a>
-                <a href="about.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">About</a>
-                <a href="family-tree.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Family Tree</a>
-                <a href="events.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Events</a>
-                <a href="gallery.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Gallery</a>
-                <a href="announcements.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Announcements</a>
-                <a href="donations.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Donations</a>
-                <a href="contact.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Contact</a>
-                <a id="auth-btn-mobile" href="login.html" class="mobile-link block px-3 py-3 text-base font-medium text-maroon hover:bg-cream rounded-md border-t border-gray-100 mt-2 pt-4">Login / Sign Up</a>
+                <details id="mobile-navigation" class="lg:hidden">
+                    <summary id="mobile-menu-btn"><span class="home-menu-icon" aria-hidden="true"></span>Menu</summary>
+                    <div id="mobile-menu">
+                        <div class="px-4 pt-2 pb-6 space-y-1">
+                            <a href="index.html" class="mobile-link block px-3 py-3 text-base font-medium text-maroon hover:bg-cream rounded-md">Home</a>
+                            <a href="about.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">About</a>
+                            <a href="family-tree.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Family Tree</a>
+                            <a href="events.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Events</a>
+                            <a href="gallery.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Gallery</a>
+                            <a href="announcements.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Announcements</a>
+                            <a href="donations.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Donations</a>
+                            <a href="contact.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Contact</a>
+                            <a id="auth-btn-mobile" href="login.html" class="mobile-link block px-3 py-3 text-base font-medium text-maroon hover:bg-cream rounded-md border-t border-gray-100 mt-2 pt-4">Login / Sign Up</a>
+                        </div>
+                    </div>
+                </details>
             </div>
         </div>
     </nav>
@@ -292,15 +315,6 @@
     <!-- Custom Scripts -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // Mobile Menu Toggle
-            const btn = document.getElementById('mobile-menu-btn');
-            const menu = document.getElementById('mobile-menu');
-            if(btn && menu) {
-                btn.addEventListener('click', () => {
-                    menu.classList.toggle('hidden');
-                });
-            }
-
             // Sticky Navbar logic (only for index.html as it has the hero image)
             const navbar = document.getElementById('navbar');
             const isHome = true; 
@@ -308,7 +322,6 @@
             if (isHome && navbar) {
                 const navBrand = document.getElementById('nav-brand');
                 const navLinks = document.querySelectorAll('.nav-link');
-                const menuBtn = document.getElementById('mobile-menu-btn');
                 
                 window.addEventListener('scroll', () => {
                     if (window.scrollY > 50) {
@@ -316,13 +329,11 @@
                         navbar.classList.add('bg-white', 'shadow-md', 'border-gray-100');
                         if(navBrand) { navBrand.classList.remove('text-white', 'drop-shadow-md'); navBrand.classList.add('text-maroon'); }
                         navLinks.forEach(link => { link.classList.remove('text-white'); link.classList.add('text-gray-700'); });
-                        if(menuBtn) { menuBtn.classList.remove('text-white'); menuBtn.classList.add('text-gray-800'); }
                     } else {
                         navbar.classList.add('bg-white/10', 'text-white', 'border-white/20');
                         navbar.classList.remove('bg-white', 'shadow-md', 'border-gray-100');
                         if(navBrand) { navBrand.classList.add('text-white', 'drop-shadow-md'); navBrand.classList.remove('text-maroon'); }
                         navLinks.forEach(link => { link.classList.add('text-white'); link.classList.remove('text-gray-700'); });
-                        if(menuBtn) { menuBtn.classList.add('text-white'); menuBtn.classList.remove('text-gray-800'); }
                     }
                 });
             }

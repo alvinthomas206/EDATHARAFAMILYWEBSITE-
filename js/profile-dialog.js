@@ -49,29 +49,57 @@ function contactLink(label, style, glyph, href) {
 
 let dialog;
 let returnFocus;
+const history = [];
 
-export function isProfileCardOpen() {
-    return dialog?.open === true;
+export function activeProfileCard() {
+    return dialog?.open ? dialog.firstElementChild : null;
 }
 
 export function resetProfileCard() {
     if (dialog?.open) dialog.close();
     dialog?.replaceChildren();
     returnFocus = null;
+    history.length = 0;
 }
 
-export function showProfileCard(person, { opener, generation, relations = [] } = {}) {
+function goBack() {
+    const previous = history.pop();
+    if (!previous) return;
+    dialog.replaceChildren(previous.card);
+    const focus = previous.trigger || previous.card.querySelector('.member-card-close');
+    focus?.focus({ preventScroll: true });
+    dialog.scrollTop = previous.scroll;
+}
+
+export function showProfileCard(person, { opener, generation, relations = [], back = false, returnTo } = {}) {
     if (!dialog) {
         dialog = node('dialog', 'member-card-dialog');
         dialog.setAttribute('aria-labelledby', 'member-card-name');
         dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
-        dialog.addEventListener('close', () => returnFocus?.()?.focus({ preventScroll: true }));
+        dialog.addEventListener('close', () => {
+            if (dialog.open) return;
+            const opener = returnFocus?.();
+            returnFocus = null;
+            history.length = 0;
+            dialog.replaceChildren();
+            opener?.focus({ preventScroll: true });
+        });
         document.body.append(dialog);
     }
     if (!dialog.open) returnFocus = typeof opener === 'function' ? opener : () => opener;
+    const previous = activeProfileCard();
+    if (back && previous) history.push({ card: previous, trigger: returnTo, scroll: dialog.scrollTop });
+    else history.length = 0;
 
     const shell = node('article', 'member-card');
     const banner = node('div', 'member-card-banner');
+    if (history.length) {
+        const previousProfile = node('button', 'member-card-back', '← Back');
+        previousProfile.type = 'button';
+        previousProfile.setAttribute('aria-label', 'Back to previous profile');
+        previousProfile.addEventListener('click', goBack);
+        banner.append(previousProfile);
+    }
     const close = node('button', 'member-card-close', '×');
     close.type = 'button';
     close.setAttribute('aria-label', 'Close profile');
@@ -142,5 +170,6 @@ export function showProfileCard(person, { opener, generation, relations = [] } =
     shell.append(banner, body);
     dialog.replaceChildren(shell);
     if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
     close.focus({ preventScroll: true });
 }
