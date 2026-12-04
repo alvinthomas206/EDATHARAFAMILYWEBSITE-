@@ -164,7 +164,7 @@ try {
         await page.goto(upgraded + '/family-tree.html', { waitUntil: 'domcontentloaded' });
         await page.locator('#tree-guest:not(.hidden)').waitFor();
         await page.evaluate(async () => {
-            const chartModule = '/js/family-tree-chart.js?v=20261204-photos';
+            const chartModule = '/js/family-tree-chart.js?v=tree-zoom';
             const { setTreeRecords } = await import(chartModule);
             setTreeRecords([
                 { id: 'sample-grandparent', name: 'Example Grandparent', branch: 'Edathara', generation: 1 },
@@ -177,6 +177,26 @@ try {
                 { id: 'same-name', name: 'Alvin', branch: 'Ovelil', generation: 3 }
             ]);
         });
+        const viewport = page.getByRole('region', { name: 'Scrollable family tree' });
+        const zoomLabel = page.locator('#tree-zoom-level');
+        const card = page.locator('#sample-card-sample-member');
+        const originalWidth = await card.evaluate(element => element.getBoundingClientRect().width);
+        await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+        assert.equal(await zoomLabel.innerText(), '125%');
+        assert.ok(await card.evaluate(element => element.getBoundingClientRect().width) > originalWidth * 1.2);
+        await page.getByRole('button', { name: 'Zoom out', exact: true }).click();
+        assert.equal(await zoomLabel.innerText(), '100%');
+        await viewport.focus();
+        await page.keyboard.press('-');
+        assert.equal(await zoomLabel.innerText(), '80%');
+        await page.getByRole('button', { name: 'Fit tree', exact: true }).click();
+        const fitted = await viewport.evaluate(element => ({
+            contentWidth: element.scrollWidth, viewportWidth: element.clientWidth
+        }));
+        assert.ok(fitted.contentWidth <= fitted.viewportWidth + 1);
+        await page.getByRole('button', { name: 'Reset', exact: true }).click();
+        assert.equal(await zoomLabel.innerText(), '100%');
+
         const first = page.getByLabel('First person', { exact: true });
         const second = page.getByLabel('Second person', { exact: true });
         const result = page.locator('#tree-relation-result');
@@ -205,6 +225,12 @@ try {
         assert.match(await dialog.innerText(), /Sible/i);
         const widths = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
         assert.ok(widths[0] <= widths[1] + 1, 'Page should fit a phone viewport');
+        await page.keyboard.press('Escape');
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+        assert.equal(await zoomLabel.innerText(), '125%');
+        await page.getByRole('button', { name: 'Fit tree', exact: true }).click();
+        assert.equal(await zoomLabel.innerText(), '100%');
     } finally {
         await relationshipContext.close();
     }

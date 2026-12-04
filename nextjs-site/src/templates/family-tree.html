@@ -7,7 +7,7 @@
     <meta name="description" content="Official website of Edathara Kudumbayogam - A Kerala-based family association preserving heritage and unity.">
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="logo.png">
-    <link rel="stylesheet" href="family-tree-demo.css?v=20261203-kinship">
+    <link rel="stylesheet" href="family-tree-demo.css?v=tree-zoom">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -143,10 +143,21 @@
                     <div class="tree-workspace">
                         <div class="tree-chart-column">
                             <div class="tree-chart-actions">
-                                <p id="sample-scroll-hint" class="tree-scroll-hint" data-copy="sampleScroll" hidden>Scroll sideways to explore every branch.</p>
+                                <div id="tree-zoom-controls" class="tree-zoom-controls" role="group" aria-label="Tree zoom">
+                                    <div class="tree-zoom-stepper">
+                                        <button id="tree-zoom-out" type="button" class="tree-zoom-step" aria-label="Zoom out" aria-controls="sample-viewport">−</button>
+                                        <output id="tree-zoom-level" aria-live="polite">100%</output>
+                                        <button id="tree-zoom-in" type="button" class="tree-zoom-step" aria-label="Zoom in" aria-controls="sample-viewport">+</button>
+                                    </div>
+                                    <button id="tree-zoom-reset" type="button" data-copy="treeZoomReset" aria-controls="sample-viewport">Reset</button>
+                                    <button id="tree-zoom-fit" type="button" data-copy="treeZoomFit" aria-controls="sample-viewport">Fit tree</button>
+                                </div>
+                                <p id="sample-scroll-hint" class="tree-scroll-hint" data-copy="sampleScroll" hidden>Scroll to explore the branches.</p>
                             </div>
                             <div id="sample-viewport" class="tree-viewport" tabindex="0" role="region" aria-label="Scrollable family tree">
-                                <div id="sample-chart" class="tree-chart"></div>
+                                <div class="tree-chart-stage">
+                                    <div id="sample-chart" class="tree-chart"></div>
+                                </div>
                             </div>
                             <noscript><p>Turn on JavaScript to explore the family tree.</p></noscript>
                         </div>
@@ -228,6 +239,6 @@
             document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
         });
     </script>
-    <script type="module" src="js/family-tree.js?v=20261204-photos"></script>
+    <script type="module" src="js/family-tree.js?v=tree-zoom"></script>
 </body>
 </html>

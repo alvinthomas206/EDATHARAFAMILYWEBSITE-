@@ -94,7 +94,8 @@
     border: 1px solid #e9dfd4;
     border-radius: .95rem;
     background: radial-gradient(#e3d7c5 1px, transparent 1px) 0 0 / 17px 17px, #faf7eb;
-    min-height: 20rem;
+    min-height: min(20rem, 60vh);
+    max-height: min(74vh, 48rem);
     scrollbar-color: #b39883 #f6efe6;
 }
 .tree-chart-actions {
@@ -102,12 +103,45 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    column-gap: .75rem;
+    gap: .5rem .75rem;
+    margin-bottom: .65rem;
     color: var(--tree-muted);
     font-size: .82rem;
 }
-.tree-scroll-hint:not([hidden]) { margin-bottom: .5rem; }
-.tree-chart { display: grid; place-items: start center; width: max-content; min-width: 100%; padding: 1.3rem; }
+.tree-zoom-controls, .tree-zoom-stepper {
+    display: flex;
+    align-items: center;
+}
+.tree-zoom-controls { flex-wrap: wrap; gap: .45rem; }
+.tree-zoom-stepper {
+    border: 1px solid #e1d6cb;
+    border-radius: .65rem;
+    background: #fff;
+}
+.tree-zoom-controls button {
+    min-height: 2.75rem;
+    padding: .45rem .65rem;
+    border: 1px solid #e1d6cb;
+    border-radius: .65rem;
+    background: #fff;
+    color: var(--tree-accent);
+    font-weight: 600;
+}
+.tree-zoom-controls .tree-zoom-step {
+    min-width: 2.75rem;
+    border: 0;
+    font-size: 1.2rem;
+    line-height: 1;
+}
+.tree-zoom-controls button:hover:not(:disabled) { background: #faf3df; }
+.tree-zoom-controls button:disabled { opacity: .5; cursor: default; }
+.tree-zoom-stepper output {
+    min-width: 3.1rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.tree-chart-stage { display: grid; justify-items: center; width: max-content; min-width: 100%; }
+.tree-chart { display: grid; place-items: start center; width: max-content; padding: 1.3rem; }
 .tree-chart ul { list-style: none; margin: 0; }
 .tree-level {
     position: relative;

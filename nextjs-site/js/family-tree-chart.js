@@ -12,6 +12,14 @@ const message = document.getElementById('sample-message');
 const scrollHint = document.getElementById('sample-scroll-hint');
 const content = document.getElementById('tree-content');
 const options = document.getElementById('sample-names');
+const zoomControls = document.getElementById('tree-zoom-controls');
+const zoomIn = document.getElementById('tree-zoom-in');
+const zoomOut = document.getElementById('tree-zoom-out');
+const zoomLevel = document.getElementById('tree-zoom-level');
+const zoomSteps = [25, 35, 50, 65, 80, 100, 125, 150, 175, 200];
+const minZoom = zoomSteps[0];
+const maxZoom = zoomSteps.at(-1);
+let zoom = 100;
 const collapsed = new Set();
 let family = [];
 let roots = [];
@@ -70,7 +78,11 @@ function centerCard(id, focus = false) {
     if (!card) return;
     const bounds = viewport.getBoundingClientRect();
     const entry = card.getBoundingClientRect();
-    viewport.scrollLeft += entry.left + entry.width / 2 - bounds.left - bounds.width / 2;
+    viewport.scrollLeft += entry.left + entry.width / 2 - bounds.left - viewport.clientLeft - viewport.clientWidth / 2;
+    if (entry.top < bounds.top + viewport.clientTop ||
+        entry.bottom > bounds.top + viewport.clientTop + viewport.clientHeight) {
+        viewport.scrollTop += entry.top + entry.height / 2 - bounds.top - viewport.clientTop - viewport.clientHeight / 2;
+    }
     if (focus) card.querySelector('.tree-person').focus({ preventScroll: true });
 }
 
@@ -159,7 +171,49 @@ function render() {
 }
 
 function updateScrollHint() {
-    scrollHint.hidden = viewport.scrollWidth <= viewport.clientWidth;
+    scrollHint.hidden = viewport.scrollWidth <= viewport.clientWidth && viewport.scrollHeight <= viewport.clientHeight;
+}
+
+function updateZoomControls() {
+    zoomControls.setAttribute('aria-label', translate('treeZoomControls'));
+    zoomIn.setAttribute('aria-label', translate('treeZoomIn'));
+    zoomOut.setAttribute('aria-label', translate('treeZoomOut'));
+    zoomIn.disabled = zoom >= maxZoom;
+    zoomOut.disabled = zoom <= minZoom;
+    if (zoomLevel.value !== zoom + '%') zoomLevel.value = zoom + '%';
+}
+
+function setZoom(level) {
+    if (!selected) return;
+    level = Math.max(minZoom, Math.min(maxZoom, level));
+    if (level === zoom) return;
+    const view = viewport.getBoundingClientRect();
+    const before = chart.getBoundingClientRect();
+    const x = view.left + viewport.clientLeft + viewport.clientWidth / 2;
+    const y = view.top + viewport.clientTop + viewport.clientHeight / 2;
+    const anchorX = Math.max(0, Math.min(1, (x - before.left) / before.width));
+    const anchorY = Math.max(0, Math.min(1, (y - before.top) / before.height));
+    zoom = level;
+    chart.style.zoom = zoom / 100;
+    const after = chart.getBoundingClientRect();
+    viewport.scrollLeft += after.left + after.width * anchorX - x;
+    viewport.scrollTop += after.top + after.height * anchorY - y;
+    updateZoomControls();
+    updateScrollHint();
+}
+
+function stepZoom(direction) {
+    const level = direction > 0 ? zoomSteps.find((step) => step > zoom)
+        : zoomSteps.findLast((step) => step < zoom);
+    if (level !== undefined) setZoom(level);
+}
+
+function fitTree() {
+    const size = chart.getBoundingClientRect();
+    if (!size.width || !size.height) return;
+    const fit = Math.min(viewport.clientWidth / size.width, viewport.clientHeight / size.height);
+    setZoom(Math.min(100, Math.floor(zoom * fit)));
+    viewport.scrollTo(0, 0);
 }
 
 export function setTreeRecords(records, { preserve = false } = {}) {
@@ -191,6 +245,10 @@ export function setTreeRecords(records, { preserve = false } = {}) {
     roots = households.filter((household) => !household.parent);
     selected = (preserve ? byId.get(previousSelection) : null) || roots[0]?.people[0];
     if (!preserve) {
+        zoom = 100;
+        chart.style.zoom = '';
+        viewport.scrollTo(0, 0);
+        updateZoomControls();
         resetProfileCard();
         collapsed.clear();
         search.value = '';
@@ -243,7 +301,22 @@ document.getElementById('sample-collapse').addEventListener('click', () => {
     render();
     viewport.scrollLeft = 0;
 });
-document.addEventListener('familylanguagechange', render);
+zoomIn.addEventListener('click', () => stepZoom(1));
+zoomOut.addEventListener('click', () => stepZoom(-1));
+document.getElementById('tree-zoom-reset').addEventListener('click', () => setZoom(100));
+document.getElementById('tree-zoom-fit').addEventListener('click', fitTree);
+viewport.addEventListener('keydown', (event) => {
+    if (event.target !== viewport || event.ctrlKey || event.metaKey || event.altKey || !selected) return;
+    if (event.key === '+' || event.key === '=') stepZoom(1);
+    else if (event.key === '-' || event.key === '−') stepZoom(-1);
+    else if (event.key === '0') setZoom(100);
+    else return;
+    event.preventDefault();
+});
+document.addEventListener('familylanguagechange', () => {
+    updateZoomControls();
+    render();
+});
 
 const layoutObserver = new ResizeObserver(updateScrollHint);
 layoutObserver.observe(viewport);
