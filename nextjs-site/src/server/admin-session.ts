@@ -1,4 +1,6 @@
-const project = 'cypher-projects-6cce3';
+import { firebaseProject } from '../browser/firebase-project.ts';
+
+const project = firebaseProject.projectId;
 const accountsUrl = 'https://identitytoolkit.googleapis.com/v1/accounts:lookup';
 const documents = 'https://firestore.googleapis.com/v1/projects/' + project + '/databases/(default)/documents/';
 
@@ -20,8 +22,7 @@ export async function firebaseSession(request: Request): Promise<VerifiedSession
     const token = request.headers.get('authorization')?.match(/^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/i)?.[1];
     if (!token || token.length > 8192) return { status: 401 };
 
-    const apiKey = process.env.FIREBASE_WEB_API_KEY;
-    if (!apiKey) return { status: 503 };
+    const apiKey = process.env.FIREBASE_WEB_API_KEY || firebaseProject.apiKey;
     try {
         const identity = await fetch(accountsUrl + '?key=' + encodeURIComponent(apiKey), {
             method: 'POST',

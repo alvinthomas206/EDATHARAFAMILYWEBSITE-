@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { firebaseProject } from '../browser/firebase-project.ts';
 
 const scriptTag = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
 
@@ -29,7 +30,7 @@ export function contentSecurityPolicy(html: string): string {
         "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com",
         "img-src 'self' https: data: blob:",
         "connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com https://firebaseinstallations.googleapis.com https://firebase.googleapis.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net",
-        "frame-src https://cypher-projects-6cce3.firebaseapp.com https://www.google.com https://maps.google.com",
+        'frame-src https://' + firebaseProject.authDomain + ' https://www.google.com https://maps.google.com',
         "worker-src 'self'",
         "manifest-src 'self'"
     ].join('; ');

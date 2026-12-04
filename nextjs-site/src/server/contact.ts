@@ -1,13 +1,14 @@
 import { createHmac, randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
+import { firebaseProject } from '../browser/firebase-project.ts';
 
-const documents = 'projects/cypher-projects-6cce3/databases/(default)/documents';
+const documents = 'projects/' + firebaseProject.projectId + '/databases/(default)/documents';
 const limits = { name: 120, branch: 160, contactDetail: 254, message: 6000 } as const;
 let account: { token: string; expiresAt: number } | undefined;
 let signIn: Promise<{ token: string; expiresAt: number }> | undefined;
 
 export function contactConfigured() {
-    return Boolean(process.env.FIREBASE_WEB_API_KEY && process.env.CONTACT_WRITER_EMAIL
+    return Boolean(process.env.CONTACT_WRITER_EMAIL
         && process.env.CONTACT_WRITER_PASSWORD && (process.env.CONTACT_RATE_SECRET?.length ?? 0) >= 32);
 }
 
@@ -15,7 +16,7 @@ async function writerToken() {
     if (account && account.expiresAt > Date.now()) return account.token;
     signIn ??= (async () => {
         const response = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='
-            + encodeURIComponent(process.env.FIREBASE_WEB_API_KEY!), {
+            + encodeURIComponent(process.env.FIREBASE_WEB_API_KEY || firebaseProject.apiKey), {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 email: process.env.CONTACT_WRITER_EMAIL, password: process.env.CONTACT_WRITER_PASSWORD,

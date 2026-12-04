@@ -1,3 +1,4 @@
+import { firebaseProject } from '../src/browser/firebase-project.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import sharp from 'sharp';
@@ -37,8 +38,8 @@ test('admin media fails closed and validates the upload before contacting storag
 
     const now = Math.floor(Date.now() / 1000);
     const claims = Buffer.from(JSON.stringify({
-        aud: 'cypher-projects-6cce3',
-        iss: 'https://securetoken.google.com/cypher-projects-6cce3',
+        aud: firebaseProject.projectId,
+        iss: 'https://securetoken.google.com/' + firebaseProject.projectId,
         sub: 'exampleAdmin',
         auth_time: now
     })).toString('base64url');

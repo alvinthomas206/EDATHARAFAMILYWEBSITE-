@@ -1,3 +1,4 @@
+import { firebaseProject } from '../src/browser/firebase-project.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { PDFDocument } from 'pdf-lib';
@@ -14,8 +15,8 @@ test('archive attachments are private, require an admin for uploads, and use Fir
         }
     });
 
-    const claims = Buffer.from(JSON.stringify({ aud: 'cypher-projects-6cce3',
-        iss: 'https://securetoken.google.com/cypher-projects-6cce3', auth_time: 1, sub: 'member' })).toString('base64url');
+    const claims = Buffer.from(JSON.stringify({ aud: firebaseProject.projectId,
+        iss: 'https://securetoken.google.com/' + firebaseProject.projectId, auth_time: 1, sub: 'member' })).toString('base64url');
     const token = 'fixture.' + claims + '.fixture';
     let roleStatus = 404;
     let archiveStatus = 403;
