@@ -27,8 +27,11 @@ service cloud.firestore {
         && data.get('shareAddress', false) is bool
         && uploadedProfilePhoto(data.get('privatePhoto', ''));
     }
+    function mapLinkValid(value) {
+      return value is string && value.size() <= 1500 && (value == '' || value.matches('https://((www[.])?google[.](com|co[.]in)/maps([/?#][^[:space:]]*)?|maps[.]google[.]com/([?][^[:space:]]+|maps([/?#][^[:space:]]*)?)|maps[.]app[.]goo[.]gl/[A-Za-z0-9_-]+([?#][^[:space:]]*)?|goo[.]gl/maps/[A-Za-z0-9_-]+([?#][^[:space:]]*)?)'));
+    }
     function signupDetailsValid(data) {
-      return data.get('address', '') is string && data.get('address', '').size() <= 400
+      return mapLinkValid(data.get('homeMapUrl', '')) && data.get('address', '') is string && data.get('address', '').size() <= 400
         && data.get('occupation', '') is string && data.get('occupation', '').size() <= 120
         && data.get('generation', '') is string && data.get('generation', '').size() <= 40
         && data.get('bloodGroup', '') is string && data.get('bloodGroup', '').size() <= 4
@@ -67,6 +70,7 @@ service cloud.firestore {
       let personal = profile.get('sharePersonalDetails', false);
       return record.get('email', '') == (profile.get('shareEmail', false) ? profile.get('email', '') : '')
         && record.get('address', '') == (profile.get('shareAddress', false) ? profile.get('address', '') : '')
+        && record.get('homeMapUrl', '') == (profile.get('shareAddress', false) ? profile.get('homeMapUrl', '') : '')
         && record.get('dob', '') == (personal ? profile.get('dob', '') : '')
         && record.get('maritalStatus', '') == (personal ? profile.get('maritalStatus', '') : '')
         && record.get('bloodGroup', '') == (personal ? profile.get('bloodGroup', '') : '');
@@ -84,7 +88,7 @@ service cloud.firestore {
         : record.get('country', profile.get('country', '')) == profile.get('country', '')
         && record.get('createdAt', profile.get('createdAt', '')) == profile.get('createdAt', '')
         && (family ? record.diff(basic).affectedKeys().hasOnly([
-          'country', 'createdAt', 'phone', 'occupation', 'about', 'email', 'address', 'dob', 'maritalStatus', 'bloodGroup'])
+          'country', 'createdAt', 'phone', 'occupation', 'about', 'email', 'address', 'homeMapUrl', 'dob', 'maritalStatus', 'bloodGroup'])
         && matchesPersonalDetails(profile, record)
         && record.phone == (profile.get('sharePhone', false) ? profile.get('phone', '') : '')
         && record.occupation == (profile.get('shareProfileDetails', false) ? profile.get('occupation', '') : '')
@@ -111,10 +115,9 @@ service cloud.firestore {
       allow get: if owner(uid);
     }
     match /members/{uid} {
-      function changedString(key, maxLength) {
+      function changedString(changed, key, maxLength) {
         let value = request.resource.data.get(key, '');
-        return !request.resource.data.diff(resource.data).affectedKeys().hasAny([key])
-          || (value is string && value.size() <= maxLength);
+        return !changed.hasAny([key]) || (value is string && value.size() <= maxLength);
       }
       allow get: if owner(uid) || admin();
       allow list: if admin();
@@ -126,27 +129,29 @@ service cloud.firestore {
         && signupDetailsValid(request.resource.data)
         && keepsListingsCurrent(uid, request.resource.data)
         && request.resource.data.keys().hasOnly(['uid', 'email', 'createdAt', 'membershipStatus',
-          'requestedAt', 'fullName', 'nameMl', 'branch', 'hometown', 'country', 'phone', 'address', 'occupation',
+          'requestedAt', 'fullName', 'nameMl', 'branch', 'hometown', 'country', 'phone', 'address', 'homeMapUrl', 'occupation',
           'generation', 'bloodGroup', 'dob', 'maritalStatus', 'gender', 'about', 'privatePhoto', 'photoUrl',
           'sharePhone', 'shareEmail', 'shareAddress', 'sharePersonalDetails', 'shareProfileDetails', 'sharePhoto', 'shareSignupPhoto']));
-      allow update: if admin() || (owner(uid) && profileValid(request.resource.data)
-        && keepsListingsCurrent(uid, request.resource.data)
-        && changedString('address', 400)
-        && changedString('occupation', 120)
-        && changedString('generation', 40)
-        && changedString('bloodGroup', 4)
-        && changedString('dob', 10)
-        && changedString('maritalStatus', 40)
-        && changedString('gender', 40)
-        && changedString('about', 1200)
-        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['showAnnouncements'])
-          || request.resource.data.get('showAnnouncements', false) is bool)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'fullName', 'nameMl', 'phone', 'branch', 'address', 'occupation', 'generation', 'bloodGroup',
+      function memberUpdateValid() {
+        let changed = request.resource.data.diff(resource.data).affectedKeys();
+        return changed.hasOnly([
+          'fullName', 'nameMl', 'phone', 'branch', 'address', 'homeMapUrl', 'occupation', 'generation', 'bloodGroup',
           'dob', 'maritalStatus', 'gender', 'about', 'hometown', 'country', 'sharePhone', 'sharePhoto', 'shareSignupPhoto',
           'shareProfileDetails', 'shareEmail', 'sharePersonalDetails', 'shareAddress', 'privatePhoto', 'photoUrl', 'showAnnouncements'])
-        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['photoUrl'])
-          || uploadedProfilePhoto(request.resource.data.get('photoUrl', ''))));
+          && changedString(changed, 'address', 400)
+          && (!changed.hasAny(['homeMapUrl']) || mapLinkValid(request.resource.data.get('homeMapUrl', '')))
+          && changedString(changed, 'occupation', 120)
+          && changedString(changed, 'generation', 40)
+          && changedString(changed, 'bloodGroup', 4)
+          && changedString(changed, 'dob', 10)
+          && changedString(changed, 'maritalStatus', 40)
+          && changedString(changed, 'gender', 40)
+          && changedString(changed, 'about', 1200)
+          && (!changed.hasAny(['showAnnouncements']) || request.resource.data.get('showAnnouncements', false) is bool)
+          && (!changed.hasAny(['photoUrl']) || uploadedProfilePhoto(request.resource.data.get('photoUrl', '')));
+      }
+      allow update: if admin() || (owner(uid) && memberUpdateValid() && profileValid(request.resource.data)
+        && keepsListingsCurrent(uid, request.resource.data));
       allow delete: if admin();
       match /memberSignupListing/profile {
         function parent() { return getAfter(/databases/$(database)/documents/members/$(uid)).data; }

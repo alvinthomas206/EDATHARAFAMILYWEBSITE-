@@ -65,18 +65,12 @@
                     <a href="contact.html" class="nav-link text-gray-700 hover:text-maroon px-3 py-2 rounded-md text-sm font-medium transition-colors">Contact</a>
 
                     <!-- Language Switcher Button (Desktop) -->
-                    <button id="lang-toggle-btn" onclick="toggleLanguage()" class="bg-cream hover:bg-gold text-maroon font-bold px-3.5 py-1.5 rounded-full text-xs transition-all shadow border border-gold/40 flex items-center gap-1.5 ml-2 cursor-pointer">
-                        <i class="fa-solid fa-globe text-sm"></i>
-                        <span id="lang-toggle-text">Switch to English</span>
-                    </button>
+                    <button type="button" data-event-language-switch class="language-switch ml-2" onclick="toggleLanguage()">English</button>
 
                     <a id="auth-btn-desktop" href="login.html" class="bg-maroon text-white hover:bg-maroon/90 px-5 py-2 rounded-full text-sm font-medium transition-all shadow-lg shadow-maroon/30 ml-2">Login</a>
                 </div>
                 <div class="lg:hidden flex items-center gap-2">
-                    <button onclick="toggleLanguage()" class="bg-cream text-maroon font-bold px-3 py-1 rounded-full text-xs border border-gold/40 flex items-center gap-1">
-                        <i class="fa-solid fa-globe text-xs"></i>
-                        <span id="lang-toggle-mobile-text">EN</span>
-                    </button>
+                    <button type="button" data-event-language-switch class="language-switch" onclick="toggleLanguage()">English</button>
                     <button id="mobile-menu-btn" class="text-gray-800 hover:text-maroon focus:outline-none p-2">
                         <i class="fa-solid fa-bars text-2xl"></i>
                     </button>
@@ -93,10 +87,6 @@
                 <a href="announcements.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Announcements</a>
                 <a href="donations.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Donations</a>
                 <a href="contact.html" class="mobile-link block px-3 py-3 text-base font-medium text-gray-800 hover:text-maroon hover:bg-cream rounded-md">Contact</a>
-                <button onclick="toggleLanguage()" class="w-full text-left px-3 py-3 text-base font-bold text-maroon bg-cream rounded-md my-1 flex items-center justify-between">
-                    <span>Change Language</span>
-                    <span id="lang-toggle-drawer-text" class="bg-maroon text-gold px-2.5 py-0.5 rounded text-xs">English</span>
-                </button>
                 <a id="auth-btn-mobile" href="login.html" class="mobile-link block px-3 py-3 text-base font-medium text-maroon hover:bg-cream rounded-md border-t border-gray-100 mt-2 pt-4">Login / Sign Up</a>
             </div>
         </div>
@@ -599,19 +589,15 @@
             });
 
             // Update Toggle Button Labels
-            const desktopLabel = document.getElementById('lang-toggle-text');
-            const mobileLabel = document.getElementById('lang-toggle-mobile-text');
-            const drawerLabel = document.getElementById('lang-toggle-drawer-text');
+            document.querySelectorAll('[data-event-language-switch]').forEach(button => {
+                button.textContent = lang === 'en' ? 'മലയാളം' : 'English';
+                button.lang = lang === 'en' ? 'ml' : 'en';
+                button.setAttribute('aria-label', lang === 'en' ? 'Switch to Malayalam' : 'Switch to English');
+            });
 
             if (lang === 'en') {
-                if (desktopLabel) desktopLabel.innerText = 'Switch to മലയാളം';
-                if (mobileLabel) mobileLabel.innerText = 'ML';
-                if (drawerLabel) drawerLabel.innerText = 'മലയാളം';
                 document.title = '52nd Annual Reunion 2026 Details | Edathara Kudumbayogam';
             } else {
-                if (desktopLabel) desktopLabel.innerText = 'Switch to English';
-                if (mobileLabel) mobileLabel.innerText = 'EN';
-                if (drawerLabel) drawerLabel.innerText = 'English';
                 document.title = 'അൻപത്തിരണ്ടാം വാർഷികം 2026 | 52nd Annual Reunion Details | Edathara Kudumbayogam';
             }
         }

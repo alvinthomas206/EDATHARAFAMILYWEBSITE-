@@ -141,6 +141,7 @@
                         <label class="grid gap-1"><span data-copy="nameMl">Name in Malayalam (optional)</span><input id="name-ml" maxlength="120" class="w-full border rounded-lg px-3 py-3"></label>
                         <label class="grid gap-1"><span data-copy="signupPhone">Phone number *</span><input type="tel" id="phone" autocomplete="tel" maxlength="40" class="w-full border rounded-lg px-3 py-3"></label>
                         <label class="grid gap-1"><span data-copy="signupAddress">Address / Location</span><input id="address" autocomplete="street-address" maxlength="400" class="w-full border rounded-lg px-3 py-3"></label>
+                        <label class="grid gap-1"><span data-copy="homeMap">Home Google Maps link (optional)</span><input id="home-map" type="url" inputmode="url" maxlength="1500" aria-describedby="signup-map-help" class="w-full border rounded-lg px-3 py-3"><small id="signup-map-help" data-copy="homeMapHelp">Paste a Google Maps share link. Your address-sharing setting also controls who can see this link.</small></label>
                         <label class="grid gap-1"><span data-copy="hometownOptional">Hometown (optional)</span><input id="hometown" maxlength="100" class="w-full border rounded-lg px-3 py-3"></label>
                         <label class="grid gap-1"><span data-copy="countryOptional">Country (optional)</span><input id="country" autocomplete="country-name" maxlength="64" class="w-full border rounded-lg px-3 py-3"></label>
                         <label class="grid gap-1"><span data-copy="signupOccupation">Occupation</span><input id="occupation" autocomplete="organization-title" maxlength="120" class="w-full border rounded-lg px-3 py-3"></label>
@@ -154,7 +155,12 @@
                                     <option>Naduvilevidu</option>
                                     <option>Moolayil</option>
                                     <option>Ovelil</option>
+                                    <option value="__custom" data-copy="customBranch">Other (type a branch)</option>
                                 </select>
+                            </label>
+                            <label id="custom-branch-field" class="hidden grid min-w-0 gap-1">
+                                <span data-copy="typeBranch">Enter your family branch</span>
+                                <input id="custom-branch" maxlength="100" class="w-full border rounded-lg px-3 py-3">
                             </label>
                             <label class="grid min-w-0 gap-1">
                                 <span data-copy="signupGeneration">Generation</span>
@@ -164,6 +170,7 @@
                                     <option>3rd Generation</option><option>4th Generation</option>
                                     <option>5th Generation</option><option>6th Generation</option>
                                     <option>7th Generation</option><option>8th Generation</option>
+                                    <option>9th Generation</option><option>10th Generation</option>
                                 </select>
                             </label>
                             <label class="grid min-w-0 gap-1">

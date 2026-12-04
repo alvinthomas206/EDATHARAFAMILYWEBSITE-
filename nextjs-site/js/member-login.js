@@ -1,5 +1,7 @@
 import { auth } from './firebase-config.js';
-import { initialProfileSharing, profileThumbnail, submitMembership } from './membership.js?v=20261202-chat';
+import { cropProfilePhoto } from './profile-crop.js';
+import { readHomeMapInput } from './home-map.js';
+import { initialProfileSharing, submitMembership } from './membership.js?v=20261202-chat';
 import { translate } from './family-language.js';
 import { queueSignupSuccess, showSignupSuccess } from './success-notice.js';
 import {
@@ -13,6 +15,8 @@ const password = byId('password');
 const submit = byId('submit-btn');
 const name = byId('fullname');
 const branch = byId('branch');
+const customBranch = byId('custom-branch');
+const homeMap = byId('home-map');
 const phone = byId('phone');
 const photo = byId('signup-photo');
 const preview = byId('signup-photo-preview');
@@ -23,7 +27,8 @@ let joining = params.has('join');
 let recovering = false;
 let busy = false;
 let message = '';
-let photoPreviewUrl = '';
+let photoUrl = '';
+let cropping = false;
 
 function render() {
     byId('signup-fields').classList.toggle('hidden', !joining);
@@ -32,6 +37,10 @@ function render() {
     email.required = password.required = !recovering;
     byId('tab-login').hidden = recovering;
     name.required = branch.required = phone.required = joining;
+    const usesCustom = joining && branch.value === '__custom';
+    byId('custom-branch-field').classList.toggle('hidden', !usesCustom);
+    customBranch.required = usesCustom;
+    homeMap.disabled = !joining;
     password.autocomplete = joining ? 'new-password' : 'current-password';
     byId('tab-login').setAttribute('aria-pressed', String(!joining));
     byId('tab-signup').setAttribute('aria-pressed', String(joining));
@@ -44,7 +53,7 @@ function render() {
     }
     byId('auth-subtitle').textContent = translate(joining ? 'reviewInfo' : 'signInIntro');
     submit.textContent = translate(busy ? 'working' : joining ? 'request' : 'signIn');
-    submit.disabled = busy;
+    submit.disabled = busy || cropping;
     byId('reset-password').disabled = busy;
     byId('auth-error').classList.toggle('hidden', !message);
     byId('auth-error-text').textContent = message ? translate(message) : '';
@@ -65,19 +74,38 @@ byId('tab-login').addEventListener('click', () => selectMode(false));
 byId('tab-signup').addEventListener('click', () => selectMode(true));
 document.addEventListener('familylanguagechange', render);
 
-photo.addEventListener('change', () => {
-    if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
-    photoPreviewUrl = photo.files[0] ? URL.createObjectURL(photo.files[0]) : '';
-    if (photoPreviewUrl) preview.src = photoPreviewUrl;
-    else preview.removeAttribute('src');
-    preview.classList.toggle('hidden', !photoPreviewUrl);
-    photoIcon.classList.toggle('hidden', !!photoPreviewUrl);
+branch.addEventListener('change', render);
+homeMap.addEventListener('input', () => homeMap.setCustomValidity(''));
+
+photo.addEventListener('change', async () => {
+    const file = photo.files[0];
+    if (!file || cropping) return;
+    photo.value = '';
+    cropping = true;
+    message = '';
+    render();
+    try {
+        const cropped = await cropProfilePhoto(file);
+        if (!cropped) return;
+        photoUrl = cropped;
+        preview.src = photoUrl;
+        preview.classList.remove('hidden');
+        photoIcon.classList.add('hidden');
+    } catch {
+        message = 'signupPhotoError';
+    } finally {
+        cropping = false;
+        render();
+    }
 });
 
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (busy) return;
-    if (joining && (!name.value.trim() || !branch.value || !phone.value.trim())) {
+    if (busy || cropping) return;
+    const branchName = (branch.value === '__custom' ? customBranch.value : branch.value).trim();
+    const mapLink = joining ? readHomeMapInput(homeMap, translate('homeMapInvalid')) : '';
+    if (mapLink === null) return;
+    if (joining && (!name.value.trim() || !branchName || !phone.value.trim())) {
         message = 'authError';
         render();
         return;
@@ -87,16 +115,6 @@ form.addEventListener('submit', async (event) => {
     render();
     try {
         if (joining) {
-            let photoUrl = '';
-            if (photo.files[0]) {
-                try {
-                    photoUrl = await profileThumbnail(photo.files[0]);
-                } catch (error) {
-                    console.error(error);
-                    message = 'signupPhotoError';
-                    return;
-                }
-            }
             const user = auth.currentUser || (await createUserWithEmailAndPassword(auth, email.value.trim(), password.value)).user;
             await submitMembership(user, {
                 ...initialProfileSharing(byId('signup-share-details').checked),
@@ -104,7 +122,8 @@ form.addEventListener('submit', async (event) => {
                 nameMl: byId('name-ml').value.trim(),
                 phone: phone.value.trim(),
                 address: byId('address').value.trim(),
-                branch: branch.value.trim(),
+                branch: branchName,
+                ...(mapLink ? { homeMapUrl: mapLink } : {}),
                 hometown: byId('hometown').value.trim(),
                 country: byId('country').value.trim(),
                 occupation: byId('occupation').value.trim(),

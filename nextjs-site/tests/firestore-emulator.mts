@@ -69,6 +69,34 @@ try {
     await denied(updateDoc(doc(pending, 'members', 'pending'), { address: ['wrong type'] }));
     await updateDoc(doc(pending, 'members', 'pending'), { address: 'Example address' });
 
+    const mapOwner = client('map-owner');
+    const homeMapUrl = 'https://maps.app.goo.gl/Example123';
+    const basicMapListing = { fullName: 'Map Owner', nameMl: '', branch: 'Example', hometown: '', generation: '', photo: '' };
+    const mapDoc = doc(mapOwner, 'members', 'map-owner');
+    const mapSignup = doc(mapOwner, 'members', 'map-owner', 'memberSignupListing', 'profile');
+    const mapFamily = doc(mapOwner, 'members', 'map-owner', 'memberFamilyListing', 'profile');
+    const signupWithMap = writeBatch(mapOwner);
+    signupWithMap.set(mapDoc, { fullName: 'Map Owner', branch: 'Example', uid: 'map-owner', email: 'map-owner@example.test',
+        membershipStatus: 'pending', requestedAt: serverTimestamp(), shareAddress: true, homeMapUrl });
+    signupWithMap.set(mapSignup, basicMapListing);
+    await signupWithMap.commit();
+    await denied(updateDoc(mapDoc, { homeMapUrl: 'https://maps.app.goo.gl.evil.test/Example123' }));
+    await denied(setDoc(mapSignup, { ...basicMapListing, homeMapUrl }));
+    const familyFields = { ...basicMapListing, phone: '', occupation: '', about: '' };
+    const approveMapOwner = writeBatch(seed);
+    approveMapOwner.update(doc(seed, mapDoc.path), { membershipStatus: 'approved' });
+    approveMapOwner.set(doc(seed, mapFamily.path), { ...familyFields, homeMapUrl });
+    await approveMapOwner.commit();
+    assert.equal((await getDocFromServer(doc(approved, mapFamily.path))).data()?.homeMapUrl, homeMapUrl);
+    await denied(getDocFromServer(doc(pending, mapFamily.path)));
+    await denied(updateDoc(mapDoc, { shareAddress: false }));
+    const unshareMap = writeBatch(mapOwner);
+    unshareMap.update(mapDoc, { shareAddress: false });
+    unshareMap.set(mapFamily, familyFields);
+    await unshareMap.commit();
+    assert.equal((await getDocFromServer(doc(approved, mapFamily.path))).data()?.homeMapUrl, undefined);
+    assert.equal((await getDocFromServer(mapDoc)).data()?.homeMapUrl, homeMapUrl);
+
     const privateDate = doc(approved, 'members', 'approved', 'importantDates', 'anniversary');
     const sharedDate = doc(approved, 'members', 'approved', 'memberSpecialDates', 'anniversary');
     const event = { label: 'Anniversary', date: '2010-05-14', yearly: true };

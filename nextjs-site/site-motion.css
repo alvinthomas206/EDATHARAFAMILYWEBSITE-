@@ -1,4 +1,63 @@
-/* The profile and navigation styles remain with their respective pages. */
+/* Shared controls used across the site's pages. */
+.language-switch {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #fff8;
+    border-radius: 999px;
+    padding: .35rem .75rem;
+    background: #800000;
+    color: #fff;
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.language-switch:hover { background: #670000; }
+.language-switch:focus-visible { outline: 2px solid #b88a27; outline-offset: 2px; }
+.member-card-map { color: #800000; text-decoration: underline; }
+
+.profile-crop {
+    box-sizing: border-box;
+    position: fixed;
+    inset: 0;
+    width: min(27rem, calc(100% - 1.5rem));
+    max-height: calc(100dvh - 1.5rem);
+    margin: auto;
+    padding: 1rem;
+    overflow: auto;
+    border: 1px solid #e4d6bc;
+    border-radius: 1rem;
+    background: #fffdf8;
+    color: #191413;
+}
+.profile-crop::backdrop { background: #18131199; }
+.profile-crop h2 { margin: 0; color: #800000; font-size: 1.3rem; font-weight: 700; }
+.profile-crop p { margin: .4rem 0; font-size: .9rem; }
+.profile-crop canvas {
+    display: block;
+    width: min(100%, 15rem, 40dvh);
+    height: auto;
+    aspect-ratio: 1;
+    margin: .75rem auto;
+    border-radius: .4rem;
+    outline: 1px solid #e4d6bc;
+}
+.profile-crop label { display: grid; gap: .15rem; margin: .45rem 0; font-weight: 600; }
+.profile-crop input { width: 100%; accent-color: #800000; }
+.profile-crop-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: .65rem; }
+.profile-crop-actions button {
+    min-height: 44px;
+    padding: .4rem .85rem;
+    border: 1px solid #e4d6bc;
+    border-radius: .5rem;
+    background: #fff;
+    cursor: pointer;
+}
+.profile-crop-actions button:last-child { background: #800000; color: #fff; border-color: #800000; }
+
 .self-badge {
     display: inline-block;
     padding: .16rem .42rem;
