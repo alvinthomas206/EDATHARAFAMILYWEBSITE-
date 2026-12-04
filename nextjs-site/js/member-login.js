@@ -1,6 +1,6 @@
 import { auth } from './firebase-config.js';
 import { initialProfileSharing, profileThumbnail, submitMembership } from './membership.js?v=20261202-chat';
-import { translate } from './family-language.js?v=20261202-chat';
+import { translate } from './family-language.js';
 import {
     createUserWithEmailAndPassword, sendPasswordResetEmail, signInWithEmailAndPassword
 } from '/vendor/firebase/firebase-auth.js';

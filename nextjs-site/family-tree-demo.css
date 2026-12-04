@@ -97,7 +97,11 @@
     min-height: min(20rem, 60vh);
     max-height: min(74vh, 48rem);
     scrollbar-color: #b39883 #f6efe6;
+    touch-action: none;
+    cursor: grab;
 }
+.tree-viewport[data-panning] { cursor: grabbing; user-select: none; }
+.tree-viewport[data-panning] :is(button, img) { cursor: inherit; }
 .tree-chart-actions {
     display: flex;
     flex-wrap: wrap;

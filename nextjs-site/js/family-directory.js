@@ -2,7 +2,7 @@ import { auth } from './firebase-config.js';
 import { directoryEntry, isAdmin, memberProfile, canUseMemberTools } from './membership.js?v=20261202-directory';
 import { readMemberListings } from './member-listings.js?v=20261202-directory';
 import { memberProfileView } from './member-profile-view.js?v=20261202-profile-back';
-import { translate } from './family-language.js?v=20261202-country';
+import { translate } from './family-language.js';
 import { safeProfilePhoto } from './profile-photo.js';
 import { onAuthStateChanged, signOut } from '/vendor/firebase/firebase-auth.js';
 

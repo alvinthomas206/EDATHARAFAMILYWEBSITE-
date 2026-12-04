@@ -2,7 +2,7 @@ import { auth, db } from './firebase-config.js';
 import { directoryEntry, indexMembersByEmail, isAdmin, memberProfile, memberRef, normalizeMemberEmail } from './membership.js?v=20261202-directory';
 import { translate } from './family-language.js';
 import { familyListing, listingRef } from './member-sharing.js?v=20261202-directory';
-import { setTreeRecords } from './family-tree-chart.js?v=tree-zoom';
+import { setTreeRecords } from './family-tree-chart.js?v=tree-gestures';
 import { onAuthStateChanged } from '/vendor/firebase/firebase-auth.js';
 import { addDoc, collection, onSnapshot, serverTimestamp } from '/vendor/firebase/firebase-firestore.js';
 

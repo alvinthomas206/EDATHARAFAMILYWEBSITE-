@@ -164,7 +164,7 @@ try {
         await page.goto(upgraded + '/family-tree.html', { waitUntil: 'domcontentloaded' });
         await page.locator('#tree-guest:not(.hidden)').waitFor();
         await page.evaluate(async () => {
-            const chartModule = '/js/family-tree-chart.js?v=tree-zoom';
+            const chartModule = '/js/family-tree-chart.js?v=tree-gestures';
             const { setTreeRecords } = await import(chartModule);
             setTreeRecords([
                 { id: 'sample-grandparent', name: 'Example Grandparent', branch: 'Edathara', generation: 1 },
@@ -177,6 +177,16 @@ try {
                 { id: 'same-name', name: 'Alvin', branch: 'Ovelil', generation: 3 }
             ]);
         });
+        const languageSwitch = page.locator('#family-language');
+        assert.equal(await languageSwitch.count(), 1);
+        assert.ok(await languageSwitch.evaluate(element =>
+            element.parentElement?.hasAttribute('data-family-language-slot')
+                && getComputedStyle(element).position !== 'fixed'));
+        await languageSwitch.click();
+        assert.equal(await page.locator('html').getAttribute('lang'), 'ml');
+        await languageSwitch.click();
+        assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+
         const viewport = page.getByRole('region', { name: 'Scrollable family tree' });
         const zoomLabel = page.locator('#tree-zoom-level');
         const card = page.locator('#sample-card-sample-member');
@@ -196,6 +206,30 @@ try {
         assert.ok(fitted.contentWidth <= fitted.viewportWidth + 1);
         await page.getByRole('button', { name: 'Reset', exact: true }).click();
         assert.equal(await zoomLabel.innerText(), '100%');
+
+        await viewport.scrollIntoViewIfNeeded();
+        const box = await viewport.boundingBox();
+        assert.ok(box);
+        await viewport.evaluate(element => { element.scrollLeft = 0; });
+        await page.mouse.move(box.x + 205, box.y + 100);
+        await page.mouse.down();
+        await page.mouse.move(box.x + 85, box.y + 100, { steps: 6 });
+        await page.mouse.up();
+        assert.ok(await viewport.evaluate(element => element.scrollLeft > 30), 'Dragging must pan the tree');
+        assert.equal(await page.locator('.member-card-dialog').count(), 0, 'Dragging must not open a profile');
+
+        const touch = await relationshipContext.newCDPSession(page);
+        const y = Math.round(box.y + 100);
+        const point = (offset: number, id: number) => ({ x: Math.round(box.x + offset), y, id });
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(75, 1), point(190, 2)] });
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(40, 1), point(230, 2)] });
+        assert.ok(parseInt(await zoomLabel.innerText(), 10) > 125, 'Spreading two fingers must zoom in');
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(97, 1), point(163, 2)] });
+        assert.ok(parseInt(await zoomLabel.innerText(), 10) < 85, 'Pinching two fingers must zoom out');
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        assert.equal(await viewport.getAttribute('data-panning'), null);
+        await touch.detach();
+        await page.getByRole('button', { name: 'Reset', exact: true }).click();
 
         const first = page.getByLabel('First person', { exact: true });
         const second = page.getByLabel('Second person', { exact: true });

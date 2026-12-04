@@ -88,7 +88,7 @@ const copy: Record<string, [string, string]> = {
     sampleSiblings: ['Siblings', 'സഹോദരങ്ങൾ'],
     sampleEarlierGenerations: ['Earlier generations', 'മുൻ തലമുറകൾ'],
     sampleNoMatch: ['No matching name. Try a first or last name.', 'പൊരുത്തപ്പെടുന്ന പേരില്ല. പേരിന്റെ ഒരു ഭാഗം ഉപയോഗിച്ച് വീണ്ടും തിരയുക.'],
-    sampleScroll: ['Scroll to explore the branches.', 'ശാഖകൾ കാണാൻ സ്ക്രോൾ ചെയ്യുക.'],
+    treeGestureHelp: ['Drag to move. Pinch to zoom on touch screens.', 'നീക്കാൻ വലിച്ചിടുക. വലുപ്പം മാറ്റാൻ രണ്ട് വിരലുകൾ ഉപയോഗിക്കുക.'],
     treeZoomControls: ['Tree zoom', 'കുടുംബവൃക്ഷത്തിന്റെ വലുപ്പം'],
     treeZoomIn: ['Zoom in', 'വലുതാക്കുക'],
     treeZoomOut: ['Zoom out', 'ചെറുതാക്കുക'],
@@ -183,18 +183,17 @@ export function refreshFamilyLanguage() {
 
 document.addEventListener('familynavchange', refresh);
 
-const nav = document.querySelector('body > nav, body > header nav');
-if (nav) {
+const switchHost = document.querySelector('#home-language-slot, [data-family-language-slot]');
+if (switchHost && !document.getElementById('family-language')) {
     const button = document.createElement('button');
     button.id = 'family-language';
     button.type = 'button';
-    button.className = 'fixed bottom-4 right-4 z-50 rounded-full border border-white/70 bg-maroon px-4 min-h-11 font-medium text-white shadow-lg';
+    button.className = 'inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-white/70 bg-maroon px-3 text-sm font-semibold text-white hover:bg-red-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
     button.addEventListener('click', () => {
         language = language === 'ml' ? 'en' : 'ml';
         localStorage.setItem('app_lang', language);
         refresh();
     });
-    const switchHost = document.getElementById('home-language-slot') || nav;
     switchHost.append(button);
 }
 refresh();

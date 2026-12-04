@@ -1,6 +1,6 @@
 import { auth, db } from './firebase-config.js';
 import { canUseMemberTools, isAdmin, memberProfile, profileThumbnail, saveProfile } from './membership.js?v=20261202-chat';
-import { refreshFamilyLanguage, translate } from './family-language.js?v=20261202-country';
+import { refreshFamilyLanguage, translate } from './family-language.js';
 import { profilePhoto, sharesFamilyPhoto } from './profile-photo.js';
 import { memberCountry } from './member-location.js';
 import { syncMyTreeAccount } from './tree-account.js?v=20261202-community';

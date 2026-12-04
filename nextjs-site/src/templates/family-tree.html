@@ -7,7 +7,7 @@
     <meta name="description" content="Official website of Edathara Kudumbayogam - A Kerala-based family association preserving heritage and unity.">
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="logo.png">
-    <link rel="stylesheet" href="family-tree-demo.css?v=tree-zoom">
+    <link rel="stylesheet" href="family-tree-demo.css?v=tree-gestures">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -101,6 +101,7 @@
                         <h1 id="sample-title" data-copy="tree">Family Tree</h1>
                         <p data-copy="sampleTreeIntro">Select a person to see how they’re connected. Use the branch buttons to explore one line at a time.</p>
                     </div>
+                    <div data-family-language-slot></div>
                 </header>
                 <div id="tree-content" hidden>
                     <div class="tree-toolbar">
@@ -152,9 +153,9 @@
                                     <button id="tree-zoom-reset" type="button" data-copy="treeZoomReset" aria-controls="sample-viewport">Reset</button>
                                     <button id="tree-zoom-fit" type="button" data-copy="treeZoomFit" aria-controls="sample-viewport">Fit tree</button>
                                 </div>
-                                <p id="sample-scroll-hint" class="tree-scroll-hint" data-copy="sampleScroll" hidden>Scroll to explore the branches.</p>
+                                <p id="tree-gesture-help" class="tree-scroll-hint" data-copy="treeGestureHelp">Drag to move. Pinch to zoom on touch screens.</p>
                             </div>
-                            <div id="sample-viewport" class="tree-viewport" tabindex="0" role="region" aria-label="Scrollable family tree">
+                            <div id="sample-viewport" class="tree-viewport" tabindex="0" role="region" aria-label="Scrollable family tree" aria-describedby="tree-gesture-help">
                                 <div class="tree-chart-stage">
                                     <div id="sample-chart" class="tree-chart"></div>
                                 </div>
@@ -239,6 +240,6 @@
             document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
         });
     </script>
-    <script type="module" src="js/family-tree.js?v=tree-zoom"></script>
+    <script type="module" src="js/family-tree.js?v=tree-gestures"></script>
 </body>
 </html>

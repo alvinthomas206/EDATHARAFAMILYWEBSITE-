@@ -1,4 +1,5 @@
 import { treeRelationshipFinder } from './tree-relationship-finder.js';
+import { enableTreeGestures } from './tree-gestures.js';
 import { translate } from './family-language.js';
 import { safeProfilePhoto } from './profile-photo.js';
 import { resetProfileCard, showProfileCard } from './profile-dialog.js?v=20261202-profile-back';
@@ -9,7 +10,6 @@ const chart = document.getElementById('sample-chart');
 const viewport = document.getElementById('sample-viewport');
 const search = document.getElementById('sample-search');
 const message = document.getElementById('sample-message');
-const scrollHint = document.getElementById('sample-scroll-hint');
 const content = document.getElementById('tree-content');
 const options = document.getElementById('sample-names');
 const zoomControls = document.getElementById('tree-zoom-controls');
@@ -167,11 +167,6 @@ function render() {
     chart.replaceChildren(renderLevel(roots));
     search.placeholder = translate('sampleFind');
     message.textContent = searchMiss ? translate('sampleNoMatch') : '';
-    updateScrollHint();
-}
-
-function updateScrollHint() {
-    scrollHint.hidden = viewport.scrollWidth <= viewport.clientWidth && viewport.scrollHeight <= viewport.clientHeight;
 }
 
 function updateZoomControls() {
@@ -183,23 +178,28 @@ function updateZoomControls() {
     if (zoomLevel.value !== zoom + '%') zoomLevel.value = zoom + '%';
 }
 
-function setZoom(level) {
+function setZoom(level, from, to) {
     if (!selected) return;
-    level = Math.max(minZoom, Math.min(maxZoom, level));
-    if (level === zoom) return;
+    level = Math.max(minZoom, Math.min(maxZoom, Math.round(level)));
+    if (level === zoom) {
+        if (from && to) viewport.scrollBy(from.x - to.x, from.y - to.y);
+        return;
+    }
     const view = viewport.getBoundingClientRect();
     const before = chart.getBoundingClientRect();
-    const x = view.left + viewport.clientLeft + viewport.clientWidth / 2;
-    const y = view.top + viewport.clientTop + viewport.clientHeight / 2;
-    const anchorX = Math.max(0, Math.min(1, (x - before.left) / before.width));
-    const anchorY = Math.max(0, Math.min(1, (y - before.top) / before.height));
+    from ??= {
+        x: view.left + viewport.clientLeft + viewport.clientWidth / 2,
+        y: view.top + viewport.clientTop + viewport.clientHeight / 2
+    };
+    to ??= from;
+    const anchorX = Math.max(0, Math.min(1, (from.x - before.left) / before.width));
+    const anchorY = Math.max(0, Math.min(1, (from.y - before.top) / before.height));
     zoom = level;
     chart.style.zoom = zoom / 100;
     const after = chart.getBoundingClientRect();
-    viewport.scrollLeft += after.left + after.width * anchorX - x;
-    viewport.scrollTop += after.top + after.height * anchorY - y;
+    viewport.scrollLeft += after.left + after.width * anchorX - to.x;
+    viewport.scrollTop += after.top + after.height * anchorY - to.y;
     updateZoomControls();
-    updateScrollHint();
 }
 
 function stepZoom(direction) {
@@ -318,6 +318,4 @@ document.addEventListener('familylanguagechange', () => {
     render();
 });
 
-const layoutObserver = new ResizeObserver(updateScrollHint);
-layoutObserver.observe(viewport);
-layoutObserver.observe(chart);
+enableTreeGestures(viewport, () => zoom, setZoom);
