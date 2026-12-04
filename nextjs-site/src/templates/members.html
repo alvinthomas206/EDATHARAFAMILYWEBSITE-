@@ -174,7 +174,7 @@
                     <p class="text-maroon font-medium text-sm mt-1 flex items-center justify-center md:justify-start gap-1"><i class="fa-solid fa-code-branch"></i> <span id="profile-summary-branch">Loading...</span> Branch</p>
                     <p class="text-gray-500 text-sm mt-2 flex items-center justify-center md:justify-start gap-1"><i class="fa-solid fa-phone w-4"></i> <span id="profile-summary-phone">...</span></p>
                 </div>
-                <button id="edit-profile-button" onclick="document.getElementById('edit-profile-modal').classList.remove('hidden')" class="bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 px-6 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 flex-shrink-0 mt-4 md:mt-0 shadow-sm hover:shadow">
+                <button id="edit-profile-button" type="button" class="bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 px-6 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 flex-shrink-0 mt-4 md:mt-0 shadow-sm hover:shadow">
                     <i class="fa-solid fa-user-pen"></i> Edit Profile
                 </button>
             </div>
@@ -233,8 +233,9 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Branch *</label>
-                                <input id="edit-branch" required maxlength="100" class="w-full border rounded-lg p-3">
+                                <input id="edit-branch" list="edit-branch-options" required maxlength="100" class="w-full border rounded-lg p-3">
                             </div>
+                            <datalist id="edit-branch-options"><option>Edathara</option><option>Thanimootil</option><option>Naduvilevidu</option><option>Moolayil</option><option>Ovelil</option></datalist>
                             <div class="md:col-span-2">
                                 <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1">Current Address</label>
                                 <textarea id="edit-address" rows="2" class="w-full px-3 py-2 rounded-lg bg-gray-50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-maroon/30 focus:border-maroon transition-all text-sm resize-none"></textarea>
@@ -251,6 +252,7 @@
                                     <option value="3rd Generation">3rd Generation</option><option value="4th Generation">4th Generation</option>
                                     <option value="5th Generation">5th Generation</option><option value="6th Generation">6th Generation</option>
                                     <option value="7th Generation">7th Generation</option> <option value="8th Generation">8th Generation</option>
+                                    <option value="9th Generation">9th Generation</option><option value="10th Generation">10th Generation</option>
                                 </select>
                             </div>
                             <div>
@@ -284,13 +286,14 @@
                     <label class="grid gap-1"><span data-copy="nameMl">Name in Malayalam (optional)</span><input id="edit-name-ml" maxlength="120" class="border rounded-lg p-3"></label>
                     <label class="grid gap-1">Hometown (optional)<input id="edit-hometown" maxlength="100" class="border rounded-lg p-3"></label>
                     <label class="grid gap-1"><span data-copy="countryOptional">Country (optional)</span><input id="edit-country" autocomplete="country-name" maxlength="64" class="border rounded-lg p-3"></label>
+                    <label class="grid gap-1"><span data-copy="homeMap">Home Google Maps link (optional)</span><input id="edit-home-map" type="url" inputmode="url" maxlength="1500" aria-describedby="edit-map-help" class="border rounded-lg p-3"><small id="edit-map-help" data-copy="homeMapHelp">Paste a Google Maps share link. Your address-sharing setting also controls who can see this link.</small></label>
                     <label class="grid gap-1"><span data-copy="signupAbout">About me</span><textarea id="edit-about" maxlength="1200" rows="3" class="border rounded-lg p-3"></textarea></label>
                     <fieldset class="rounded-xl border p-4 space-y-3">
                         <legend class="font-semibold px-2">Directory privacy</legend>
                         <label class="flex gap-2"><input id="edit-share-phone" type="checkbox"> Share my phone with approved relatives</label>
                         <label class="flex gap-2"><input id="edit-share-email" type="checkbox"> Share my email with approved relatives</label>
                         <label class="flex gap-2"><input id="edit-share-personal-details" type="checkbox"> Share my date of birth, marital status, and blood group with approved relatives</label>
-                        <label class="flex gap-2"><input id="edit-share-address" type="checkbox"> Share my full address with approved relatives</label>
+                        <label class="flex gap-2"><input id="edit-share-address" type="checkbox"> Share my full address and home map link with approved relatives</label>
                         <label class="flex gap-2"><input id="edit-share-photo" type="checkbox"> Share my photo in the directory and family tree with approved relatives</label>
                         <label class="flex gap-2"><input id="edit-share-signup-photo" type="checkbox"> Share my photo with all registered relatives</label>
                         <label class="flex gap-2"><input id="edit-share-profile-details" type="checkbox"> Share my occupation and About Me with approved relatives</label>

@@ -45,8 +45,8 @@ function watchTree(user, profile, admin, approved) {
                     : rawMembers.find((row) => row.id === person.accountUid);
                 details = member && directoryEntry(member.data(), true);
             }
-            const { photo, hometown, country, occupation, about, phone, email, dob, maritalStatus, bloodGroup, address } = details || {};
-            return { ...person, photo, hometown, country, occupation, about, phone, email, dob, maritalStatus, bloodGroup, address,
+            const { photo, hometown, country, occupation, about, phone, email, dob, maritalStatus, bloodGroup, address, homeMapUrl } = details || {};
+            return { ...person, photo, hometown, country, occupation, about, phone, email, dob, maritalStatus, bloodGroup, address, homeMapUrl,
                 isSelf: person.accountUid === user.uid };
         }), { preserve: drawn });
         drawn = true;

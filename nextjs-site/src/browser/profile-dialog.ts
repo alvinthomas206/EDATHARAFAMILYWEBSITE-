@@ -1,3 +1,4 @@
+import { googleMapsHomeLink } from './home-map.js';
 import { safeProfilePhoto } from './profile-photo.js';
 import { translate } from './family-language.js';
 
@@ -17,6 +18,7 @@ interface ProfileCardPerson {
     bloodGroup?: ProfileValue;
     occupation?: ProfileValue;
     address?: ProfileValue;
+    homeMapUrl?: unknown;
     hometown?: ProfileValue;
     country?: unknown;
     about?: ProfileValue;
@@ -49,7 +51,7 @@ function titled(tag: keyof HTMLElementTagNameMap, title: string, glyph: string) 
     return heading;
 }
 
-function detailPanel(title: string, glyph: string, items: [string, ProfileValue, string, string][]) {
+function detailPanel(title: string, glyph: string, items: [string, ProfileValue | HTMLElement, string, string][]) {
     const visible = items.filter(([, value]) => value);
     if (!visible.length) return null;
     const panel = node('section', 'member-card-panel');
@@ -61,7 +63,10 @@ function detailPanel(title: string, glyph: string, items: [string, ProfileValue,
         const badge = node('span', 'member-card-symbol ' + tone);
         badge.append(icon(symbol));
         term.append(badge, document.createTextNode(label));
-        row.append(term, node('dd', '', value));
+        const description = node('dd', '');
+        if (value instanceof HTMLElement) description.append(value);
+        else description.textContent = String(value ?? '');
+        row.append(term, description);
         details.append(row);
     }
     panel.append(details);
@@ -177,6 +182,13 @@ export function showProfileCard(person: ProfileCardPerson, { opener, generation,
     if (contacts.childElementCount) intro.append(contacts);
     body.append(intro);
 
+    const mapUrl = googleMapsHomeLink(person.homeMapUrl);
+    const mapLink = mapUrl ? node('a', 'member-card-map', translate('openHomeMap')) : null;
+    if (mapLink) {
+        mapLink.href = mapUrl;
+        mapLink.target = '_blank';
+        mapLink.rel = 'noopener noreferrer';
+    }
     const panels = node('div', 'member-card-panels');
     for (const panel of [
         detailPanel('Personal details', 'id-card', [
@@ -187,6 +199,7 @@ export function showProfileCard(person: ProfileCardPerson, { opener, generation,
         detailPanel(person.occupation || person.address || person.hometown ? 'Professional' : 'Location', 'briefcase', [
             ['Occupation', person.occupation, 'laptop-code', 'maroon'],
             ['Location', person.address || person.hometown, 'building', 'slate'],
+            [translate('homeMapLabel'), mapLink, 'location-dot', 'maroon'],
             ['Country', typeof person.country === 'string' ? person.country.trim() : '', 'globe', 'slate']
         ])
     ]) if (panel) panels.append(panel);

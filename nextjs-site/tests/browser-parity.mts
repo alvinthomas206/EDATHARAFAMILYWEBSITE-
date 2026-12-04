@@ -125,6 +125,26 @@ try {
             assert.equal(await page.locator('#signup-share-photo').isChecked(), true);
             assert.equal(await page.locator('#signup-share-details').isChecked(), true);
             const signup = await dimensions(page, ['#auth-form', '#fullname', '#branch', '#signup-share-details']);
+            if (index === 1) {
+                assert.equal(await page.locator('#generation option').filter({ hasText: '9th Generation' }).count(), 1);
+                assert.equal(await page.locator('#generation option').filter({ hasText: '10th Generation' }).count(), 1);
+                await page.locator('#branch').selectOption('__custom');
+                await page.locator('#custom-branch').fill('Example Branch');
+                await page.locator('#branch').selectOption('Edathara');
+                const image = await sharp({ create: { width: 400, height: 180, channels: 3, background: '#ae3b42' } }).png().toBuffer();
+                await page.locator('#signup-photo').setInputFiles({ name: 'profile.png', mimeType: 'image/png', buffer: image });
+                const crop = page.getByRole('dialog', { name: 'Crop profile photo' });
+                await crop.waitFor();
+                await crop.getByRole('button', { name: 'Use cropped photo' }).click();
+                const photo = page.locator('#signup-photo-preview');
+                await photo.waitFor();
+                const square = await photo.evaluate(async element => {
+                    const img = element as HTMLImageElement;
+                    await img.decode();
+                    return [img.naturalWidth, img.naturalHeight];
+                });
+                assert.deepEqual(square, [180, 180]);
+            }
             await page.screenshot({ path: join(screenshots, `${label}-signup-${width}.png`), animations: 'disabled', fullPage: true });
 
             await page.addStyleTag({ url: `${origin}/member-profile-card.css` });
@@ -153,6 +173,8 @@ try {
             assert.match(await dialog.innerText(), /Example Parent/iu);
             await dialog.getByRole('button', { name: 'Back to previous profile' }).click();
             assert.match(await dialog.innerText(), /Example Member/iu);
+            // The new optional map field makes the signup form taller without moving its existing controls sideways.
+            signup[0].height = 0;
             views.push({ homepage, signup, card });
             await context.close();
         }
@@ -175,7 +197,8 @@ try {
                 { id: 'sample-aunt', name: 'Sible', branch: 'Edathara', generation: 2,
                     parentIds: ['sample-grandparent'], kinshipTerms: 'feminine' },
                 { id: 'sample-member', name: 'Alvin', branch: 'Edathara', generation: 3,
-                    parentIds: ['sample-father'], kinshipTerms: 'masculine', isSelf: true },
+                    parentIds: ['sample-father'], kinshipTerms: 'masculine', isSelf: true,
+                    homeMapUrl: 'https://maps.app.goo.gl/Example123' },
                 { id: 'same-name', name: 'Alvin', branch: 'Ovelil', generation: 3 }
             ]);
         });
@@ -267,6 +290,9 @@ try {
         await page.locator('#sample-card-sample-member .tree-person').click();
         await dialog.waitFor();
         assert.equal(await dialog.locator('.self-badge').innerText(), 'You');
+        const map = dialog.getByRole('link', { name: 'View home on Google Maps' });
+        assert.equal(await map.getAttribute('href'), 'https://maps.app.goo.gl/Example123');
+        assert.equal(await map.getAttribute('rel'), 'noopener noreferrer');
         await page.keyboard.press('Escape');
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.evaluate(async () => {

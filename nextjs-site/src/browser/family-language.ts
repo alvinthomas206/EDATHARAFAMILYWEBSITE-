@@ -13,6 +13,20 @@ const copy: Record<string, [string, string]> = {
     members: ['Members Area', 'അംഗങ്ങളുടെ ഭാഗം'],
     signIn: ['Sign In', 'സൈൻ ഇൻ ചെയ്യുക'],
     signOut: ['Sign Out', 'സൈൻ ഔട്ട് ചെയ്യുക'],
+    customBranch: ['Other (type a branch)', 'മറ്റൊരു ശാഖ എഴുതുക'],
+    typeBranch: ['Enter your family branch', 'നിങ്ങളുടെ കുടുംബ ശാഖ നൽകുക'],
+    homeMap: ['Home Google Maps link (optional)', 'വീടിന്റെ Google Maps ലിങ്ക് (ഐച്ഛികം)'],
+    homeMapHelp: ['Paste a Google Maps share link. Your address-sharing setting also controls who can see this link.', 'Google Maps പങ്കിടൽ ലിങ്ക് നൽകുക. വിലാസം പങ്കിടുന്നതിനുള്ള ക്രമീകരണം ഈ ലിങ്കിനും ബാധകമാണ്.'],
+    homeMapInvalid: ['Enter a valid HTTPS Google Maps share link.', 'സാധുവായ HTTPS Google Maps ലിങ്ക് നൽകുക.'],
+    homeMapLabel: ['Home map', 'വീടിന്റെ മാപ്പ്'],
+    openHomeMap: ['View home on Google Maps', 'വീട് Google Maps-ൽ കാണുക'],
+    cropTitle: ['Crop profile photo', 'പ്രൊഫൈൽ ചിത്രം ക്രോപ്പ് ചെയ്യുക'],
+    cropHelp: ['Adjust the zoom and position to fit the square preview.', 'സമചതുര പ്രിവ്യൂവിൽ ചിത്രം ഒതുക്കാൻ സൂമും സ്ഥാനവും ക്രമീകരിക്കുക.'],
+    cropZoom: ['Zoom', 'സൂം'],
+    cropHorizontal: ['Horizontal position', 'ഇടത്-വലത് സ്ഥാനം'],
+    cropVertical: ['Vertical position', 'മുകളിൽ-താഴെ സ്ഥാനം'],
+    cropCancel: ['Cancel', 'റദ്ദാക്കുക'],
+    cropUse: ['Use cropped photo', 'ക്രോപ്പ് ചെയ്ത ചിത്രം ഉപയോഗിക്കുക'],
     signupSucceeded: ['You signed up successfully!', 'രജിസ്ട്രേഷൻ വിജയിച്ചു!'],
     signupPending: ['The family committee will review your membership request.', 'കുടുംബ സമിതി നിങ്ങളുടെ അംഗത്വ അപേക്ഷ പരിശോധിക്കും.'],
     dismissNotice: ['Dismiss notification', 'അറിയിപ്പ് അടയ്ക്കുക'],
@@ -176,7 +190,12 @@ function refresh() {
         }
     }
     const button = document.getElementById('family-language');
-    if (button) button.textContent = language === 'ml' ? 'English' : 'മലയാളം';
+    if (button) {
+        const english = language === 'ml';
+        button.textContent = english ? 'English' : 'മലയാളം';
+        button.lang = english ? 'en' : 'ml';
+        button.setAttribute('aria-label', english ? 'Switch to English' : 'Switch to Malayalam');
+    }
     document.dispatchEvent(new Event('familylanguagechange'));
 }
 
@@ -191,7 +210,7 @@ if (switchHost && !document.getElementById('family-language')) {
     const button = document.createElement('button');
     button.id = 'family-language';
     button.type = 'button';
-    button.className = 'inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-white/70 bg-maroon px-3 text-sm font-semibold text-white hover:bg-red-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
+    button.className = 'language-switch';
     button.addEventListener('click', () => {
         language = language === 'ml' ? 'en' : 'ml';
         localStorage.setItem('app_lang', language);

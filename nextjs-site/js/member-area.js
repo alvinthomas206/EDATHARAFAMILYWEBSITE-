@@ -1,6 +1,8 @@
 import { auth, db } from './firebase-config.js';
+import { cropProfilePhoto } from './profile-crop.js';
+import { readHomeMapInput } from './home-map.js';
 import { consumeSignupSuccess, showSuccess } from './success-notice.js';
-import { canUseMemberTools, isAdmin, memberProfile, profileThumbnail, saveProfile } from './membership.js?v=20261202-chat';
+import { canUseMemberTools, isAdmin, memberProfile, saveProfile } from './membership.js?v=20261202-chat';
 import { refreshFamilyLanguage, translate } from './family-language.js';
 import { profilePhoto, sharesFamilyPhoto } from './profile-photo.js';
 import { memberCountry } from './member-location.js';
@@ -12,6 +14,7 @@ const byId = (id) => document.getElementById(id);
 const form = byId('edit-profile-form');
 const loader = byId('page-loader');
 const modal = byId('edit-profile-modal');
+const homeMap = byId('edit-home-map');
 const fields = {
     fullname: 'fullName', 'name-ml': 'nameMl', phone: 'phone', branch: 'branch', address: 'address', occupation: 'occupation',
     generation: 'generation', 'blood-group': 'bloodGroup', dob: 'dob', 'marital-status': 'maritalStatus',
@@ -47,6 +50,8 @@ function renderProfile() {
     byId('profile-summary-initial').classList.toggle('hidden', !!photo);
     byId('edit-photo-preview').src = photo || 'logo.png';
     for (const [id, key] of Object.entries(fields)) byId('edit-' + id).value = profile?.[key] || '';
+    homeMap.value = profile?.homeMapUrl || '';
+    homeMap.setCustomValidity('');
     if (profile) byId('edit-country').value = memberCountry(profile);
     byId('edit-share-phone').checked = profile?.sharePhone === true;
     byId('edit-share-email').checked = profile?.shareEmail === true;
@@ -124,38 +129,50 @@ onAuthStateChanged(auth, async (user) => {
 
 const imageInput = byId('edit-photo');
 const errorBox = byId('edit-error');
-let previewTask = Promise.resolve();
-imageInput.addEventListener('change', () => {
-    const file = imageInput.files[0];
+const submit = byId('save-profile-btn');
+let cropping = false;
+byId('edit-profile-button').addEventListener('click', () => {
+    if (!profile || submit.disabled) return;
+    previewPhoto = '';
+    imageInput.value = '';
     errorBox.classList.add('hidden');
-    previewTask = (async () => {
-        try {
-            const thumbnail = file ? await profileThumbnail(file) : '';
-            if (imageInput.files[0] !== file) return;
-            previewPhoto = thumbnail;
-            byId('edit-photo-preview').src = previewPhoto || profilePhoto(profile) || 'logo.png';
-        } catch (error) {
-            if (imageInput.files[0] !== file) return;
-            imageInput.value = '';
-            previewPhoto = '';
-            errorBox.textContent = error.message;
-            errorBox.classList.remove('hidden');
-        }
-    })();
+    renderProfile();
+    modal.classList.remove('hidden');
+});
+homeMap.addEventListener('input', () => homeMap.setCustomValidity(''));
+imageInput.addEventListener('change', async () => {
+    const file = imageInput.files[0];
+    if (!file || cropping || submit.disabled) return;
+    imageInput.value = '';
+    errorBox.classList.add('hidden');
+    cropping = submit.disabled = true;
+    const uid = auth.currentUser?.uid;
+    try {
+        const cropped = await cropProfilePhoto(file);
+        if (!cropped || auth.currentUser?.uid !== uid) return;
+        previewPhoto = cropped;
+        byId('edit-remove-photo').checked = false;
+        byId('edit-photo-preview').src = cropped;
+    } catch {
+        errorBox.textContent = translate('signupPhotoError');
+        errorBox.classList.remove('hidden');
+    } finally {
+        cropping = submit.disabled = false;
+    }
 });
 
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const uid = auth.currentUser?.uid;
-    if (!profile || !uid) return;
-    const submit = byId('save-profile-btn');
+    if (!profile || !uid || cropping || submit.disabled) return;
+    const mapLink = readHomeMapInput(homeMap, translate('homeMapInvalid'));
+    if (mapLink === null) return;
     submit.disabled = true;
     errorBox.classList.add('hidden');
     try {
-        await previewTask;
-        if (auth.currentUser?.uid !== uid) return;
         const updates = {};
         for (const [id, key] of Object.entries(fields)) updates[key] = byId('edit-' + id).value.trim();
+        if (mapLink || profile.homeMapUrl) updates.homeMapUrl = mapLink;
         updates.sharePhone = byId('edit-share-phone').checked;
         updates.shareEmail = byId('edit-share-email').checked;
         updates.sharePersonalDetails = byId('edit-share-personal-details').checked;

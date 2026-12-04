@@ -1,3 +1,4 @@
+import { googleMapsHomeLink } from './home-map.js';
 import { doc } from '/vendor/firebase/firebase-firestore.js';
 import { profilePhoto, sharesFamilyPhoto } from './profile-photo.js';
 
@@ -11,6 +12,8 @@ export function listingRef(member, collection) {
 export function familyCardFields(profile, includePrivate = false) {
     const personal = includePrivate || profile.sharePersonalDetails === true;
     const professional = includePrivate || profile.shareProfileDetails === true;
+    const addressShared = includePrivate || profile.shareAddress === true;
+    const homeMapUrl = addressShared ? googleMapsHomeLink(profile.homeMapUrl) : '';
     return {
         photo: includePrivate || sharesFamilyPhoto(profile) ? profilePhoto(profile) : '',
         phone: includePrivate || profile.sharePhone === true ? profile.phone || '' : '',
@@ -20,7 +23,8 @@ export function familyCardFields(profile, includePrivate = false) {
         dob: personal ? profile.dob || '' : '',
         maritalStatus: personal ? profile.maritalStatus || '' : '',
         bloodGroup: personal ? profile.bloodGroup || '' : '',
-        address: includePrivate || profile.shareAddress === true ? profile.address || '' : ''
+        address: addressShared ? profile.address || '' : '',
+        ...(homeMapUrl ? { homeMapUrl } : {})
     };
 }
 
