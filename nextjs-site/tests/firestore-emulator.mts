@@ -54,12 +54,16 @@ try {
     const unverified = client('approved');
     const declined = client('declined', true);
     const visitor = client('visitor');
-    for (const reader of [pending, unverified, declined, visitor]) {
+    for (const reader of [pending, declined, visitor]) {
         await denied(getDocsFromServer(collectionGroup(reader, 'memberSignupListing')));
         await denied(getDocFromServer(doc(reader, 'familyChat', 'sample')));
     }
     assert.equal((await getDocsFromServer(collectionGroup(approved, 'memberSignupListing'))).size, 1);
     assert.equal((await getDocFromServer(doc(approved, 'familyChat', 'sample'))).exists(), true);
+    assert.equal((await getDocsFromServer(collectionGroup(unverified, 'memberSignupListing'))).size, 1);
+    assert.equal((await getDocFromServer(doc(unverified, 'familyChat', 'sample'))).exists(), true);
+    await denied(getDocFromServer(doc(unverified, 'treeVerifiedEmails', 'approved@example.test')));
+    await denied(updateDoc(doc(pending, 'members', 'pending'), { membershipStatus: 'approved' }));
     await setDoc(doc(pending, 'members', 'pending', 'importantDates', 'sample'),
         { label: 'Example', date: '2026-12-03', yearly: true });
     await denied(updateDoc(doc(pending, 'members', 'pending'), { address: ['wrong type'] }));

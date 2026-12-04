@@ -32,10 +32,10 @@ export async function archiveAttachment(request: Request): Promise<Response> {
         return result({ error: session.status === 401 ? 'Sign in again to access the archive.' : 'Archive access is temporarily unavailable.' }, session.status);
     }
     try {
-        if (request.method !== 'GET' || !session.emailVerified) {
+        if (request.method !== 'GET') {
             const role = await adminRoleStatus(session);
             if (role !== 200) return result({ error: role === 503 ? 'Archive access is temporarily unavailable.'
-                : request.method === 'GET' ? 'Verify your email to access archive attachments.' : 'An administrator account is required.' }, role);
+                : 'An administrator account is required.' }, role);
         }
         const options = new URL(request.url).searchParams;
         const entry = options.get('entry') ?? '';

@@ -228,7 +228,7 @@
                                 <tr class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider font-bold">
                                     <th class="px-6 py-4">Profile</th>
                                     <th class="px-6 py-4">Branch & Gen</th>
-                                    <th class="px-6 py-4">Contact</th>
+                                    <th class="px-6 py-4">Email / Phone</th>
                                     <th class="px-4 py-4">Status</th><th class="px-4 py-4 text-right">Actions</th>
                                 </tr>
                             </thead>
@@ -667,11 +667,11 @@
                 for (const member of membersData) {
                     const row = tbody.insertRow();
                     row.className = 'border-b border-gray-100';
-                    for (const text of [member.fullName, member.branch, member.phone || member.email,
+                    for (const text of [member.fullName, member.branch, [member.email, member.phone].filter(Boolean).join('\n'),
                         member.membershipStatus || 'Needs review']) {
                         const cell = row.insertCell();
-                        cell.className = 'px-4 py-3 text-sm';
-                        cell.textContent = text || '';
+                        cell.className = 'px-4 py-3 text-sm whitespace-pre-line break-words';
+                        cell.textContent = text || '—';
                     }
                     const actions = row.insertCell();
                     actions.className = 'px-3 py-2';

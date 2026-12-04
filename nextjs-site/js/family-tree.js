@@ -136,7 +136,7 @@ onAuthStateChanged(auth, async (user) => {
         }
         const [profile, admin] = await Promise.all([memberProfile(user), isAdmin(user)]);
         if (request !== requestSequence || auth.currentUser?.uid !== user.uid) return;
-        const approved = user.emailVerified === true && profile?.membershipStatus === 'approved';
+        const approved = profile?.membershipStatus === 'approved';
         if (!approved && !admin) {
             statusKey = 'approvedOnly';
             return;

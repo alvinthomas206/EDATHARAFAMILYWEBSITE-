@@ -7,7 +7,7 @@ service cloud.firestore {
       return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
     function approved() {
-      return signedIn() && request.auth.token.get('email_verified', false) == true &&
+      return signedIn() &&
         get(/databases/$(database)/documents/members/$(request.auth.uid)).data.membershipStatus == 'approved';
     }
     function uploadedProfilePhoto(value) {
@@ -262,7 +262,7 @@ service cloud.firestore {
     }
     match /familyPosts/{postId} {
       function canUseFamilyPosts() {
-        return admin() || (approved() && request.auth.token.get('email_verified', false) == true);
+        return admin() || approved();
       }
       function validCommunityAuthor(data) {
         return data.uid == request.auth.uid && data.name is string && data.name.size() <= 120

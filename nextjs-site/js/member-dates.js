@@ -138,7 +138,7 @@ function renderCalendar() {
         calendarRow(session, entry, current)));
     showMore.hidden = upcoming.length <= visibleCount;
     if (!session.fullAccess) {
-        familyStatus.textContent = 'Verify your email and get membership approval to see dates shared by the family.';
+        familyStatus.textContent = 'Shared family dates open after the family committee approves your membership.';
     } else if (session.feed.includes('error')) {
         familyStatus.textContent = 'Some family dates are unavailable. Your saved dates still appear here.';
     } else if (session.feed.includes('loading')) {

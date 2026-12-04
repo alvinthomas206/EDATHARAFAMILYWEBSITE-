@@ -101,7 +101,7 @@ function card(person) {
 function render() {
     status.textContent = statusKey ? translate(statusKey) : '';
     retry.hidden = !['loadError', 'directoryPermission'].includes(statusKey);
-    membersLink.hidden = !['directoryNeedsProfile', 'directoryProfileUnavailable', 'directoryVerificationRequired', 'directoryApprovalRequired'].includes(statusKey);
+    membersLink.hidden = !['directoryNeedsProfile', 'directoryProfileUnavailable', 'directoryApprovalRequired'].includes(statusKey);
     const terms = nameKey(filters.search).trim().split(/\s+/).filter(Boolean);
     const matches = profiles.filter((person) => {
         const haystack = nameKey([person.fullName, person.nameMl, person.branch, person.hometown, person.country, person.occupation].join(' '));
@@ -193,7 +193,7 @@ async function loadDirectory(user) {
         if (!fullAccess) {
             statusKey = profile?.membershipStatus === 'declined' ? 'directoryProfileUnavailable'
                 : !profile ? 'directoryNeedsProfile'
-                : user.emailVerified ? 'directoryApprovalRequired' : 'directoryVerificationRequired';
+                : 'directoryApprovalRequired';
             return;
         }
         const records = await readMemberListings({ admin, fullAccess });

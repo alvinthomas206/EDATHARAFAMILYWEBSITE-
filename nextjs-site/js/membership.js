@@ -50,7 +50,7 @@ export function canBrowseSignups(uid, profile) {
 }
 
 export function canUseMemberTools(user, profile, admin) {
-    return admin || (user.emailVerified === true && profile?.membershipStatus === 'approved');
+    return Boolean(admin || (user && profile?.membershipStatus === 'approved'));
 }
 
 export function initialProfileSharing(enabled = true) {
@@ -144,13 +144,16 @@ async function linkApprovedTreeAccount(uid, profile) {
             transaction.get(doc(db, 'treeEmailAssignments', email)),
             transaction.get(doc(db, 'treeVerifiedEmails', email))
         ]);
-        if (verified.data()?.uid !== uid) return;
+        if (verified.exists() && verified.data().uid !== uid) throw new Error('Conflicting verified account.');
         if (member.data()?.membershipStatus !== 'approved' || member.data()?.email?.trim().toLowerCase() !== email) return;
         const personId = assignment.data()?.personId;
         if (!personId) return;
         const tree = doc(db, 'treePeople', personId);
         const record = await transaction.get(tree);
-        if (record.exists() && record.data().accountUid !== uid) transaction.update(tree, { accountUid: uid });
+        if (!record.exists()) return;
+        const linked = record.data().accountUid;
+        if (linked && linked !== uid) throw new Error('Tree entry already linked to another account.');
+        if (!linked) transaction.update(tree, { accountUid: uid });
     });
 }
 

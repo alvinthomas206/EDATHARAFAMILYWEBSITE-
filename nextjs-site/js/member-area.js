@@ -4,7 +4,7 @@ import { refreshFamilyLanguage, translate } from './family-language.js';
 import { profilePhoto, sharesFamilyPhoto } from './profile-photo.js';
 import { memberCountry } from './member-location.js';
 import { syncMyTreeAccount } from './tree-account.js?v=20261202-community';
-import { onAuthStateChanged, sendEmailVerification, signOut } from '/vendor/firebase/firebase-auth.js';
+import { onAuthStateChanged, signOut } from '/vendor/firebase/firebase-auth.js';
 import { collection, getDocs, limit, orderBy, query } from '/vendor/firebase/firebase-firestore.js';
 
 const byId = (id) => document.getElementById(id);
@@ -19,58 +19,6 @@ const fields = {
 let profile = null;
 let previewPhoto = '';
 let memberRequest = 0;
-const verification = byId('tree-verification');
-const verificationStatus = byId('tree-verification-status');
-
-async function checkTreeEmail(user, showFeedback = false) {
-    if (!user.email) return;
-    await user.reload();
-    if (auth.currentUser?.uid !== user.uid) return;
-    if (!user.emailVerified) {
-        verification.classList.remove('hidden');
-        if (showFeedback) verificationStatus.textContent = 'Open the link in the verification email, then try again.';
-        return;
-    }
-    const linked = await syncMyTreeAccount(user);
-    if (auth.currentUser?.uid !== user.uid) return;
-    if (showFeedback) {
-        verificationStatus.textContent = linked ? 'Email verified and family tree account linked.' : 'Email verified. Your tree entry will link when the committee adds this address.';
-        byId('send-tree-verification').hidden = byId('check-tree-verification').hidden = true;
-    } else {
-        verification.classList.add('hidden');
-    }
-}
-
-byId('send-tree-verification').addEventListener('click', async (event) => {
-    const button = event.currentTarget;
-    const user = auth.currentUser;
-    if (!user) return;
-    button.disabled = true;
-    try {
-        await sendEmailVerification(user);
-        verificationStatus.textContent = 'Check your email for a verification link.';
-    } catch (error) {
-        console.error(error);
-        verificationStatus.textContent = 'Unable to send a verification email. Please try again later.';
-    } finally {
-        button.disabled = false;
-    }
-});
-
-byId('check-tree-verification').addEventListener('click', async (event) => {
-    const button = event.currentTarget;
-    if (!auth.currentUser) return;
-    button.disabled = true;
-    try {
-        await checkTreeEmail(auth.currentUser, true);
-    } catch (error) {
-        console.error(error);
-        verificationStatus.textContent = 'Unable to check your email right now. Please try again.';
-    } finally {
-        button.disabled = false;
-    }
-});
-
 function status(message, recovery = false) {
     const notice = byId('member-status');
     notice.textContent = message;
@@ -141,8 +89,7 @@ onAuthStateChanged(auth, async (user) => {
         return;
     }
     byId('user-email').textContent = user.email || '';
-    if (user.email && !user.emailVerified) verification.classList.remove('hidden');
-    void checkTreeEmail(user).catch(console.error);
+    if (user.emailVerified) void syncMyTreeAccount(user).catch(console.error);
     try {
         const [data, admin] = await Promise.all([memberProfile(user), isAdmin(user)]);
         if (request !== memberRequest || auth.currentUser?.uid !== user.uid) return;
@@ -156,7 +103,6 @@ onAuthStateChanged(auth, async (user) => {
         byId('member-links').style.display = fullAccess ? '' : 'none';
         document.querySelectorAll('[data-approved-member]').forEach((card) => { card.style.display = fullAccess ? '' : 'none'; });
         if (fullAccess) status('');
-        else if (data?.membershipStatus === 'approved') status('Verify your email to open the family directory and chat.');
         else if (!data) status('Your account is ready. Complete your membership request to join the family directory.', true);
         else if (data.membershipStatus === 'declined') status('Contact the family committee for help with your membership request.');
         else status('Your membership is awaiting review by the family committee.');

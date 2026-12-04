@@ -155,7 +155,7 @@ async function openChat(user) {
         const [profile, admin] = await Promise.all([memberProfile(user), isAdmin(user)]);
         if (request !== authRequest || auth.currentUser?.uid !== user.uid) return;
         if (!canUseMemberTools(user, profile, admin)) {
-            status.textContent = 'Verify your email and wait for membership approval to use family chat.';
+            status.textContent = 'Family chat opens after the family committee approves your membership.';
             return;
         }
         account = { uid: user.uid, name: admin ? 'Family committee' : profile.fullName };

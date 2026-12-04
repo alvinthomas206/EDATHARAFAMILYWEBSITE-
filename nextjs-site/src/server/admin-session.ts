@@ -7,7 +7,6 @@ const documents = 'https://firestore.googleapis.com/v1/projects/' + project + '/
 interface Account {
     localId: string;
     disabled?: boolean;
-    emailVerified?: boolean;
     validSince?: string;
 }
 
@@ -15,7 +14,6 @@ interface VerifiedSession {
     status: 200;
     uid: string;
     token: string;
-    emailVerified: boolean;
 }
 
 export async function firebaseSession(request: Request): Promise<VerifiedSession | { status: 401 | 503 }> {
@@ -50,7 +48,7 @@ export async function firebaseSession(request: Request): Promise<VerifiedSession
             || !Number.isFinite(Number(account.validSince ?? 0))
             || claims.auth_time < Number(account.validSince ?? 0)) return { status: 401 };
 
-        return { status: 200, token, uid: account.localId, emailVerified: account.emailVerified === true };
+        return { status: 200, token, uid: account.localId };
     } catch {
         return { status: 503 };
     }

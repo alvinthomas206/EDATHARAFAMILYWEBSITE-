@@ -71,8 +71,6 @@ test('archive attachments are private, require an admin for uploads, and use Fir
     assert.equal(storageDownloads, 0);
     archiveStatus = 200;
     emailVerified = false;
-    assert.equal((await archiveAttachment(request('GET'))).status, 403);
-    emailVerified = true;
     const download = await archiveAttachment(request('GET'));
     assert.equal(download.status, 200);
     assert.equal(await download.text(), 'example');

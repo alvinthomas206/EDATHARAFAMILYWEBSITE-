@@ -31,7 +31,6 @@ const copy: Record<string, [string, string]> = {
     directoryGenerations: ['Generations', 'തലമുറകൾ'],
     directoryRetry: ['Try again', 'വീണ്ടും ശ്രമിക്കുക'],
     directoryApprovalRequired: ['Your membership must be approved to open the directory.', 'ഡയറക്ടറി തുറക്കാൻ അംഗത്വം അംഗീകരിക്കണം.'],
-    directoryVerificationRequired: ['Verify your email in Members Area to open the directory.', 'ഡയറക്ടറി തുറക്കാൻ അംഗങ്ങളുടെ വിഭാഗത്തിൽ നിങ്ങളുടെ ഇമെയിൽ സ്ഥിരീകരിക്കുക.'],
     directoryNeedsProfile: ['Complete your membership profile to browse the family directory.', 'കുടുംബ ഡയറക്ടറി കാണാൻ നിങ്ങളുടെ അംഗത്വ പ്രൊഫൈൽ പൂർത്തിയാക്കുക.'],
     directoryProfileUnavailable: ['Directory access is unavailable for this membership. Contact the family committee for help.', 'ഈ അംഗത്വത്തിന് ഡയറക്ടറി ലഭ്യമല്ല. സഹായത്തിന് കുടുംബ സമിതിയുമായി ബന്ധപ്പെടുക.'],
     directoryNoMembers: ['No member profiles are available yet.', 'അംഗങ്ങളുടെ പ്രൊഫൈലുകൾ ഇതുവരെ ലഭ്യമല്ല.'],
