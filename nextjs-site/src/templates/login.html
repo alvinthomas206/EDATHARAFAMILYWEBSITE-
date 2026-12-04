@@ -39,8 +39,6 @@
         h1, h2, h3, h4, h5, h6 { font-family: 'Outfit', sans-serif; }
         .glass { background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.18); }
         .glass-card { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.3); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1); }
-        .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
-        .fade-in.visible { opacity: 1; transform: translateY(0); }
         main { flex-grow: 1; }
         .custom-scrollbar::-webkit-scrollbar { width: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
@@ -100,7 +98,7 @@
         <div class="absolute top-0 right-0 w-64 h-64 bg-gold rounded-full mix-blend-multiply filter blur-3xl opacity-20 -translate-y-1/2 translate-x-1/2"></div>
         <div class="absolute bottom-0 left-0 w-80 h-80 bg-maroon rounded-full mix-blend-multiply filter blur-3xl opacity-10 translate-y-1/2 -translate-x-1/2"></div>
 
-        <div class="relative z-10 w-full max-w-md px-4 fade-in">
+        <div class="relative z-10 w-full max-w-md px-4">
             <div class="text-center mb-8">
                 <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white shadow-md text-3xl mb-4 text-maroon border border-gray-100">
                     <img src="logo.png" alt="Logo" class="h-10 w-auto inline-block object-contain drop-shadow-sm">

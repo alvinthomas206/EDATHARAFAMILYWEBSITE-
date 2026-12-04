@@ -173,7 +173,6 @@ byId('reset-password').addEventListener('click', async () => {
 });
 
 byId('mobile-menu-btn')?.addEventListener('click', () => byId('mobile-menu').classList.toggle('hidden'));
-document.querySelectorAll('.fade-in').forEach((element) => element.classList.add('visible'));
 render();
 await auth.authStateReady();
 if (auth.currentUser && params.has('recover')) {
