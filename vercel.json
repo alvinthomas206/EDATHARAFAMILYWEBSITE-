@@ -1,0 +1,6 @@
+{
+  "framework": "nextjs",
+  "installCommand": "npm ci && npm --prefix nextjs-site ci",
+  "buildCommand": "npm --prefix nextjs-site run build",
+  "outputDirectory": "nextjs-site/.next"
+}
