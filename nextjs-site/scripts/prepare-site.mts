@@ -15,7 +15,7 @@ const publicDir = join(project, 'public');
 const assetFolders = ['js', 'icons'] as const;
 const staticFiles = [
     'logo.png', 'edathara-logo.png', 'manifest.json', 'service-worker.js',
-    'family-archive.css', 'family-chat.css', 'family-dates.css', 'family-directory.css', 'family-tree-demo.css', 'member-profile-card.css'
+    'family-archive.css', 'family-chat.css', 'family-dates.css', 'family-directory.css', 'family-tree-demo.css', 'member-profile-card.css', 'site-motion.css'
 ];
 const cdnScript = /<script src="https:\/\/cdn\.tailwindcss\.com"><\/script>\r?\n?/;
 const configScript = /<script>\s*tailwind\.config\s*=\s*([\s\S]*?)\s*<\/script>\r?\n?/;
@@ -33,7 +33,8 @@ const photos = new Set<string>();
 await mkdir(join(publicDir, 'styles'), { recursive: true });
 
 for (const file of pageFiles) {
-    const source = await readFile(join(project, pageTemplateDirectory, file), 'utf8');
+    const source = (await readFile(join(project, pageTemplateDirectory, file), 'utf8'))
+        .replace('</head>', '    <link rel="stylesheet" href="/site-motion.css">\n</head>');
     for (const [photo] of source.matchAll(/Photos\/[A-Za-z0-9_.-]+\.(?:jpe?g|png|webp)(?=['"])/gi)) photos.add(photo);
     if (!cdnScript.test(source)) {
         pages[file] = source;

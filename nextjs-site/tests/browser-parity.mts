@@ -79,7 +79,7 @@ try {
     const anonymousUpload = await fetch(upgraded + '/api/admin/media?kind=gallery', { method: 'POST' });
     assert.equal(anonymousUpload.status, 401);
     assert.equal(anonymousUpload.headers.get('cache-control'), 'no-store');
-    for (const asset of ['js/profile-dialog.js', 'vendor/firebase/firebase-auth.js', 'manifest.json', 'service-worker.js', 'styles/login.css', 'logo.png']) {
+    for (const asset of ['js/profile-dialog.js', 'js/success-notice.js', 'site-motion.css', 'vendor/firebase/firebase-auth.js', 'manifest.json', 'service-worker.js', 'styles/login.css', 'logo.png']) {
         const response = await fetch(`${upgraded}/${asset}`);
         assert.equal(response.status, 200, asset);
         assert.doesNotMatch(response.headers.get('content-type') || '', /text\/html/);
@@ -87,7 +87,9 @@ try {
     for (const file of pageFiles) {
         const source = await readFile(join(project, pageTemplateDirectory, file), 'utf8');
         const result = await (await fetch(`${upgraded}/${file}`)).text();
-        assert.equal(result.replace(/    <link rel="stylesheet" href="\/styles\/[^\"]+">\n/, ''), source
+        assert.match(result, /href="\/site-motion\.css"/, file);
+        assert.equal(result.replace('    <link rel="stylesheet" href="/site-motion.css">\n', '')
+            .replace(/    <link rel="stylesheet" href="\/styles\/[^\"]+">\n/, ''), source
             .replace(/<script src="https:\/\/cdn\.tailwindcss\.com"><\/script>\r?\n?/, '')
             .replace(/<script>\s*tailwind\.config\s*=\s*[\s\S]*?<\/script>\r?\n?/, ''), file);
     }
@@ -164,7 +166,7 @@ try {
         await page.goto(upgraded + '/family-tree.html', { waitUntil: 'domcontentloaded' });
         await page.locator('#tree-guest:not(.hidden)').waitFor();
         await page.evaluate(async () => {
-            const chartModule = '/js/family-tree-chart.js?v=tree-gestures';
+            const chartModule = '/js/family-tree-chart.js?v=tree-feedback';
             const { setTreeRecords } = await import(chartModule);
             setTreeRecords([
                 { id: 'sample-grandparent', name: 'Example Grandparent', branch: 'Edathara', generation: 1 },
@@ -173,7 +175,7 @@ try {
                 { id: 'sample-aunt', name: 'Sible', branch: 'Edathara', generation: 2,
                     parentIds: ['sample-grandparent'], kinshipTerms: 'feminine' },
                 { id: 'sample-member', name: 'Alvin', branch: 'Edathara', generation: 3,
-                    parentIds: ['sample-father'], kinshipTerms: 'masculine' },
+                    parentIds: ['sample-father'], kinshipTerms: 'masculine', isSelf: true },
                 { id: 'same-name', name: 'Alvin', branch: 'Ovelil', generation: 3 }
             ]);
         });
@@ -190,6 +192,8 @@ try {
         const viewport = page.getByRole('region', { name: 'Scrollable family tree' });
         const zoomLabel = page.locator('#tree-zoom-level');
         const card = page.locator('#sample-card-sample-member');
+        assert.equal(await card.locator('.self-badge').innerText(), 'You');
+        assert.equal(await page.locator('#sample-card-same-name .self-badge').count(), 0);
         const originalWidth = await card.evaluate(element => element.getBoundingClientRect().width);
         await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
         assert.equal(await zoomLabel.innerText(), '125%');
@@ -223,9 +227,9 @@ try {
         const point = (offset: number, id: number) => ({ x: Math.round(box.x + offset), y, id });
         await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(75, 1), point(190, 2)] });
         await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(40, 1), point(230, 2)] });
-        assert.ok(parseInt(await zoomLabel.innerText(), 10) > 125, 'Spreading two fingers must zoom in');
+        await page.waitForFunction(() => parseInt(document.querySelector('#tree-zoom-level')?.textContent || '', 10) > 125, null, { timeout: 4000 });
         await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(97, 1), point(163, 2)] });
-        assert.ok(parseInt(await zoomLabel.innerText(), 10) < 85, 'Pinching two fingers must zoom out');
+        await page.waitForFunction(() => parseInt(document.querySelector('#tree-zoom-level')?.textContent || '', 10) < 85, null, { timeout: 4000 });
         await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
         assert.equal(await viewport.getAttribute('data-panning'), null);
         await touch.detach();
@@ -247,7 +251,7 @@ try {
         assert.equal(await result.innerText(), 'Alvin is Sible’s nephew.');
 
         await page.locator('[data-relation-pick="first"]').click();
-        await page.locator('#sample-card-sample-member').getByRole('button', { name: 'Select Alvin' }).click();
+        await page.locator('#sample-card-sample-member').getByRole('button', { name: 'Select Alvin (You)' }).click();
         await page.locator('[data-relation-pick="second"]').click();
         await page.locator('#sample-card-sample-aunt').getByRole('button', { name: 'Select Sible' }).click();
         assert.equal(await result.innerText(), 'Sible is Alvin’s aunt.');
@@ -260,6 +264,22 @@ try {
         const widths = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
         assert.ok(widths[0] <= widths[1] + 1, 'Page should fit a phone viewport');
         await page.keyboard.press('Escape');
+        await page.locator('#sample-card-sample-member .tree-person').click();
+        await dialog.waitFor();
+        assert.equal(await dialog.locator('.self-badge').innerText(), 'You');
+        await page.keyboard.press('Escape');
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.evaluate(async () => {
+            const noticeModule = '/js/success-notice.js';
+            const { queueSignupSuccess, consumeSignupSuccess } = await import(noticeModule);
+            queueSignupSuccess('sample-uid');
+            consumeSignupSuccess('sample-uid');
+        });
+        const notice = page.locator('.success-notice');
+        await notice.getByText('You signed up successfully!').waitFor();
+        assert.equal(await notice.evaluate(element => getComputedStyle(element).animationName), 'none');
+        await notice.getByRole('button', { name: 'Dismiss notification' }).click();
+        await notice.waitFor({ state: 'detached' });
         await page.setViewportSize({ width: 1280, height: 900 });
         await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
         assert.equal(await zoomLabel.innerText(), '125%');

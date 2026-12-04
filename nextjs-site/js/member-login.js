@@ -1,6 +1,7 @@
 import { auth } from './firebase-config.js';
 import { initialProfileSharing, profileThumbnail, submitMembership } from './membership.js?v=20261202-chat';
 import { translate } from './family-language.js';
+import { queueSignupSuccess, showSignupSuccess } from './success-notice.js';
 import {
     createUserWithEmailAndPassword, sendPasswordResetEmail, signInWithEmailAndPassword
 } from '/vendor/firebase/firebase-auth.js';
@@ -117,6 +118,10 @@ form.addEventListener('submit', async (event) => {
                 sharePhoto: !!photoUrl && byId('signup-share-photo').checked,
                 shareSignupPhoto: !!photoUrl && byId('signup-share-photo').checked
             });
+            if (!queueSignupSuccess(user.uid)) {
+                showSignupSuccess();
+                await new Promise((resolve) => setTimeout(resolve, 1800));
+            }
         } else {
             await signInWithEmailAndPassword(auth, email.value.trim(), password.value);
         }

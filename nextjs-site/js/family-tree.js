@@ -2,7 +2,7 @@ import { auth, db } from './firebase-config.js';
 import { directoryEntry, indexMembersByEmail, isAdmin, memberProfile, memberRef, normalizeMemberEmail } from './membership.js?v=20261202-directory';
 import { translate } from './family-language.js';
 import { familyListing, listingRef } from './member-sharing.js?v=20261202-directory';
-import { setTreeRecords } from './family-tree-chart.js?v=tree-gestures';
+import { setTreeRecords } from './family-tree-chart.js?v=tree-feedback';
 import { onAuthStateChanged } from '/vendor/firebase/firebase-auth.js';
 import { addDoc, collection, onSnapshot, serverTimestamp } from '/vendor/firebase/firebase-firestore.js';
 
@@ -46,7 +46,8 @@ function watchTree(user, profile, admin, approved) {
                 details = member && directoryEntry(member.data(), true);
             }
             const { photo, hometown, country, occupation, about, phone, email, dob, maritalStatus, bloodGroup, address } = details || {};
-            return { ...person, photo, hometown, country, occupation, about, phone, email, dob, maritalStatus, bloodGroup, address };
+            return { ...person, photo, hometown, country, occupation, about, phone, email, dob, maritalStatus, bloodGroup, address,
+                isSelf: person.accountUid === user.uid };
         }), { preserve: drawn });
         drawn = true;
         statusKey = records.length ? '' : 'treeEmpty';

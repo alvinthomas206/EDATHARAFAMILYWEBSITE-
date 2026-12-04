@@ -1,10 +1,12 @@
 import { safeProfilePhoto } from './profile-photo.js';
+import { translate } from './family-language.js';
 
 type ProfileValue = string | number | null | undefined;
 
 interface ProfileCardPerson {
     name: string;
     nameMl?: string;
+    isSelf?: boolean;
     branch?: string;
     generation?: ProfileValue;
     photo?: unknown;
@@ -151,6 +153,7 @@ export function showProfileCard(person: ProfileCardPerson, { opener, generation,
     const identity = node('div', 'member-card-identity');
     const heading = node('h2', '', person.name);
     heading.id = 'member-card-name';
+    if (person.isSelf) heading.append(' ', node('span', 'self-badge', translate('treeYou')));
     identity.append(heading);
     if (person.nameMl && person.nameMl !== person.name) identity.append(node('p', '', person.nameMl));
     const tags = node('div', 'member-card-tags');

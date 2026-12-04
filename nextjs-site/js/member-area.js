@@ -1,4 +1,5 @@
 import { auth, db } from './firebase-config.js';
+import { consumeSignupSuccess, showSuccess } from './success-notice.js';
 import { canUseMemberTools, isAdmin, memberProfile, profileThumbnail, saveProfile } from './membership.js?v=20261202-chat';
 import { refreshFamilyLanguage, translate } from './family-language.js';
 import { profilePhoto, sharesFamilyPhoto } from './profile-photo.js';
@@ -89,6 +90,7 @@ onAuthStateChanged(auth, async (user) => {
         return;
     }
     byId('user-email').textContent = user.email || '';
+    consumeSignupSuccess(user.uid);
     if (user.emailVerified) void syncMyTreeAccount(user).catch(console.error);
     try {
         const [data, admin] = await Promise.all([memberProfile(user), isAdmin(user)]);
@@ -180,6 +182,7 @@ form.addEventListener('submit', async (event) => {
         byId('profile-feedback').textContent = translate('profileSaved');
         void showAnnouncements();
         modal.classList.add('hidden');
+        showSuccess(translate('profileSaved'));
     } catch (error) {
         console.error(error);
         errorBox.textContent = 'Unable to save your profile. Please try again.';

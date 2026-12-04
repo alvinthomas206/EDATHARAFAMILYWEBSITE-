@@ -2,7 +2,7 @@ import { treeRelationshipFinder } from './tree-relationship-finder.js';
 import { enableTreeGestures } from './tree-gestures.js';
 import { translate } from './family-language.js';
 import { safeProfilePhoto } from './profile-photo.js';
-import { resetProfileCard, showProfileCard } from './profile-dialog.js?v=20261202-profile-back';
+import { resetProfileCard, showProfileCard } from './profile-dialog.js?v=tree-feedback';
 import { displayParentIds, linkedSpouse } from './tree-relationships.js';
 import { profileFamily, renderProfileFamily } from './profile-family.js?v=20261202-profile-back';
 
@@ -102,7 +102,9 @@ function toggleBranch(household) {
     }
     render();
     centerCard(household.people[0].id);
-    document.getElementById('tree-branch-' + household.id)?.focus({ preventScroll: true });
+    const toggle = document.getElementById('tree-branch-' + household.id);
+    toggle?.focus({ preventScroll: true });
+    if (!collapsed.has(household.id)) toggle?.nextElementSibling?.classList.add('tree-branch-enter');
 }
 
 function personCard(person) {
@@ -110,16 +112,19 @@ function personCard(person) {
     card.id = 'sample-card-' + person.id;
     card.dataset.generation = person.generation;
     card.dataset.selected = person.id === selected.id;
+    if (person.isSelf) card.dataset.self = 'true';
     const open = button('tree-person', '', () => {
         if (!finder.choose(person)) select(person, true);
     });
     if (finder.isPicking()) {
-        open.setAttribute('aria-label', translate('relationSelect') + ' ' + person.name);
+        open.setAttribute('aria-label', translate('relationSelect') + ' ' + person.name + (person.isSelf ? ' (' + translate('treeYou') + ')' : ''));
         card.dataset.picking = 'true';
     } else {
         open.setAttribute('aria-haspopup', 'dialog');
     }
-    open.append(portrait(person), node('strong', '', person.name), node('small', '', generationLabel(person.generation)));
+    const name = node('strong', '', person.name);
+    if (person.isSelf) name.append(' ', node('span', 'self-badge', translate('treeYou')));
+    open.append(portrait(person), name, node('small', '', generationLabel(person.generation)));
     card.append(open);
     return card;
 }

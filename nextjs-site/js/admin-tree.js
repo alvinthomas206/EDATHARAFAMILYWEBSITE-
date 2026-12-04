@@ -1,4 +1,5 @@
 import { db } from './firebase-config.js';
+import { showSuccess } from './success-notice.js';
 import { saveTreePerson, removeTreePerson, refreshTreeAccountLinks } from './tree-account.js?v=20261204-photos';
 import { linkedSpouse } from './tree-relationships.js';
 import { collection, getDocsFromServer } from '/vendor/firebase/firebase-firestore.js';
@@ -189,6 +190,7 @@ form.addEventListener('submit', async (event) => {
     saving = true;
     save.disabled = true;
     status.textContent = 'Saving tree member…';
+    const adding = !editing;
     try {
         await saveTreePerson({
             id: editing, name: controls.name.value, nameMl: controls.nameMl.value,
@@ -197,7 +199,8 @@ form.addEventListener('submit', async (event) => {
         });
         showEditor();
         await loadTreeEditor();
-        status.textContent = 'Tree member saved.';
+        status.textContent = adding ? 'Family member added to the tree.' : 'Family tree changes saved.';
+        showSuccess(status.textContent);
     } catch (error) {
         console.error(error);
         status.textContent = error.code === 'permission-denied'
