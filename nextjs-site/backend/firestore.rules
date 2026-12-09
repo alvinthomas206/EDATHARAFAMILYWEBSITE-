@@ -285,6 +285,10 @@ service cloud.firestore {
         && request.resource.data.image is string && request.resource.data.image.size() <= 550000
         && request.resource.data.image.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')
         && request.resource.data.createdAt == request.time;
+      allow update: if owner(resource.data.uid) && canUseFamilyPosts()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['caption'])
+        && request.resource.data.caption is string && request.resource.data.caption.size() <= 800;
+      allow delete: if owner(resource.data.uid) && canUseFamilyPosts();
       match /likes/{uid} {
         // Aggregation queries read this collection to count one like per member.
         allow get, list: if canUseFamilyPosts() && existingPost();

@@ -40,6 +40,12 @@
                 <button type="submit" class="community-primary">Publish post</button>
                 <p id="family-post-status" role="status"></p>
             </form>
+            <section id="family-own-posts" class="community-feed" aria-labelledby="family-own-title" hidden>
+                <h2 id="family-own-title">My posts</h2>
+                <div class="community-feed-tools"><button id="family-own-refresh" type="button">Refresh my posts</button><p id="family-own-status" role="status"></p></div>
+                <div id="family-own-list"></div>
+                <button id="family-own-more" type="button" hidden>Load more of my posts</button>
+            </section>
         </section>
         <section id="community-feed" class="community-panel" aria-labelledby="community-title" hidden>
             <div class="community-feed">

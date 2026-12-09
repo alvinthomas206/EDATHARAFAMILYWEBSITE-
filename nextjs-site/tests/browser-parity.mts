@@ -480,7 +480,7 @@ try {
                 const stored = (reference) => [...entries].filter(([id]) =>
                     id.startsWith(key(reference) + '/') && id.split('/').length === reference.length + 1);
                 const snapshot = (reference) => {
-                    const docs = stored(reference).reverse().map(([id, data]) => ({ id: id.split('/').at(-1), data: () => data }));
+                    const docs = stored(reference).reverse().map(([id, data]) => ({ id: id.split('/').at(-1), ref: id.split('/'), data: () => data }));
                     return { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false } };
                 };
                 export const collection = (input, ...segments) => path(input, segments);
@@ -500,6 +500,8 @@ try {
                 export const getDocsFromServer = async (reference) => snapshot(reference);
                 export const getDocFromServer = async (reference) => ({ exists: () => entries.has(key(reference)) });
                 export const setDoc = async (reference, data) => { entries.set(key(reference), data); listeners.forEach(update => update()); };
+                export const where = () => null;
+                export const updateDoc = async (reference, changes) => setDoc(reference, { ...entries.get(key(reference)), ...changes });
                 export const deleteDoc = async (reference) => { entries.delete(key(reference)); listeners.forEach(update => update()); };
                 export const addDoc = async (reference, data) => setDoc([...reference, String(entries.size + 1)], data);
             `
@@ -528,6 +530,17 @@ try {
         await dialog.getByText('A lovely family memory!', { exact: true }).waitFor();
         await dialog.getByRole('button', { name: 'Close' }).click();
         await page.screenshot({ path: join(screenshots, 'family-posts-mobile.png'), fullPage: true, animations: 'disabled' });
+        await tabs.getByRole('button', { name: 'Create post' }).click();
+        const own = page.getByRole('region', { name: 'My posts' });
+        await own.getByRole('button', { name: 'Edit caption' }).click();
+        await own.getByRole('textbox', { name: 'Post caption' }).fill('Updated family caption');
+        await own.getByRole('button', { name: 'Save caption' }).click();
+        await own.getByText('Updated family caption', { exact: true }).waitFor();
+        page.once('dialog', prompt => void prompt.accept());
+        await own.getByRole('button', { name: 'Delete post' }).click();
+        await own.getByText('Post deleted.', { exact: true }).waitFor();
+        await tabs.getByRole('button', { name: 'Family posts' }).click();
+        await page.getByText('No family posts yet.', { exact: true }).waitFor();
         await tabs.getByRole('button', { name: 'General chat' }).click();
         await page.getByRole('heading', { name: 'General family chat' }).waitFor();
         await page.getByLabel('Message', { exact: true }).fill('Still chatting');
