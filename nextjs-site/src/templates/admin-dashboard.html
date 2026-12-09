@@ -431,6 +431,7 @@
                         <label class="grid gap-1">Name in Malayalam (optional)<input name="nameMl" maxlength="120" class="rounded-lg border p-3"></label>
                         <div class="grid gap-4 sm:grid-cols-[2fr_1fr]">
                             <label class="grid gap-1">Branch<input name="branch" list="tree-editor-branches" required maxlength="100" class="w-full rounded-lg border p-3"></label>
+                            <label class="grid gap-1">Sibling order (optional)<input name="siblingOrder" type="number" min="1" max="999" step="1" class="w-full rounded-lg border p-3" aria-describedby="sibling-order-help"><small id="sibling-order-help">Use 1 for the eldest, 2 for the next eldest, and so on.</small></label>
                             <label class="grid gap-1">Generation<input name="generation" type="number" min="1" max="12" step="1" value="1" required class="w-full rounded-lg border p-3"></label>
                         </div>
                         <datalist id="tree-editor-branches"></datalist>

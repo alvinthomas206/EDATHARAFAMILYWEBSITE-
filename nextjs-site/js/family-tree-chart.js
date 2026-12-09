@@ -240,12 +240,16 @@ export function setTreeRecords(records, { preserve = false } = {}) {
         for (const relative of people) householdByPerson.set(relative.id, household);
     }
     for (const household of households) {
-        const parentId = household.people.find((person) => person.parent)?.parent;
-        const parent = householdByPerson.get(parentId);
+        const child = household.people.find((person) => person.parent);
+        const parent = householdByPerson.get(child?.parent);
         if (parent) {
             household.parent = parent;
+            household.siblingOrder = child.siblingOrder ?? Infinity;
             parent.children.push(household);
         }
+    }
+    for (const household of households) {
+        household.children.sort((left, right) => left.siblingOrder - right.siblingOrder || 0);
     }
     roots = households.filter((household) => !household.parent);
     selected = (preserve ? byId.get(previousSelection) : null) || roots[0]?.people[0];

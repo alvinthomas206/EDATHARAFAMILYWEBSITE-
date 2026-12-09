@@ -65,6 +65,7 @@ function showEditor(person) {
         controls.nameMl.value = person.nameMl || '';
         controls.branch.value = person.branch;
         controls.generation.value = person.generation;
+        controls.siblingOrder.value = person.siblingOrder ?? '';
         controls.email.value = details.get(person.id)?.email || '';
     }
     populateRelationships();
@@ -195,6 +196,7 @@ form.addEventListener('submit', async (event) => {
         await saveTreePerson({
             id: editing, name: controls.name.value, nameMl: controls.nameMl.value,
             branch: controls.branch.value, generation: controls.generation.valueAsNumber,
+            siblingOrder: controls.siblingOrder.value === '' ? null : controls.siblingOrder.valueAsNumber,
             email: controls.email.value, parentId: selectedParentId(), spouseId: controls.spouse.value
         });
         showEditor();

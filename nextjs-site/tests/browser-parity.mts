@@ -193,9 +193,9 @@ try {
             setTreeRecords([
                 { id: 'sample-grandparent', name: 'Example Grandparent', branch: 'Edathara', generation: 1 },
                 { id: 'sample-father', name: 'Example Father', branch: 'Edathara', generation: 2,
-                    parentIds: ['sample-grandparent'], kinshipTerms: 'masculine' },
+                    parentIds: ['sample-grandparent'], siblingOrder: 2, kinshipTerms: 'masculine' },
                 { id: 'sample-aunt', name: 'Sible', branch: 'Edathara', generation: 2,
-                    parentIds: ['sample-grandparent'], kinshipTerms: 'feminine' },
+                    parentIds: ['sample-grandparent'], siblingOrder: 1, kinshipTerms: 'feminine' },
                 { id: 'sample-member', name: 'Alvin', branch: 'Edathara', generation: 3,
                     parentIds: ['sample-father'], kinshipTerms: 'masculine', isSelf: true,
                     homeMapUrl: 'https://maps.app.goo.gl/Example123' },
@@ -214,6 +214,8 @@ try {
 
         const viewport = page.getByRole('region', { name: 'Scrollable family tree' });
         const zoomLabel = page.locator('#tree-zoom-level');
+        assert.equal(await page.locator('#sample-card-sample-aunt').evaluate(aunt =>
+            aunt.getBoundingClientRect().left < document.getElementById('sample-card-sample-father')!.getBoundingClientRect().left), true);
         const card = page.locator('#sample-card-sample-member');
         assert.equal(await card.locator('.self-badge').innerText(), 'You');
         assert.equal(await page.locator('#sample-card-same-name .self-badge').count(), 0);
