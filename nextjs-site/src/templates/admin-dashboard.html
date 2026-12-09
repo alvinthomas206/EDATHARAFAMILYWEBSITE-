@@ -455,6 +455,10 @@
                             <a href="family-tree.html" class="inline-flex min-h-11 items-center text-maroon underline">Open family tree</a>
                         </div>
                         <label class="mt-3 grid gap-1">Find a tree member<input id="tree-editor-filter" type="search" class="rounded-lg border p-3"></label>
+                        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                            <label class="grid gap-1">Generation<select id="tree-editor-filter-generation" class="rounded-lg border p-3"><option value="">All generations</option></select></label>
+                            <label class="grid gap-1">Branch<select id="tree-editor-filter-branch" class="rounded-lg border p-3"><option value="">All branches</option></select></label>
+                        </div>
                         <button id="tree-editor-refresh-photos" type="button" class="mt-3 min-h-11 rounded-lg border px-4 text-maroon">Sync tree profile photos</button>
                         <p id="tree-editor-summary" class="mt-3 text-sm text-gray-700" role="status"></p>
                         <ul id="tree-editor-list" class="divide-y"></ul>
@@ -496,7 +500,7 @@
         import { addMember, directoryEntry, initialProfileSharing, isAdmin, profileThumbnail, refreshMemberListings, saveProfile, setMembership } from './js/membership.js?v=20261202-chat';
         import { resetProfileCard, showProfileCard } from './js/profile-dialog.js?v=20261202-profile-back';
         import { loadArchiveAdmin, loadFamilyTools } from './js/admin-family.js?v=20261204-archive-admin';
-        import { loadTreeEditor } from './js/admin-tree.js?v=tree-feedback';
+        import { loadTreeEditor } from './js/admin-tree.js?v=tree-list-filters';
         import { escapeHTML, publicHttpsUrl } from './js/public-content.js';
         import { requestAdminMedia } from './js/admin-media.js';
         import { auth, db, storage } from './js/firebase-config.js';
