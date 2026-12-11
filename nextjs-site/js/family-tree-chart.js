@@ -8,6 +8,80 @@ import { profileFamily, renderProfileFamily } from './profile-family.js?v=202612
 
 const chart = document.getElementById('sample-chart');
 const viewport = document.getElementById('sample-viewport');
+const svgNamespace = 'http://www.w3.org/2000/svg';
+const trail = document.createElementNS(svgNamespace, 'svg');
+trail.classList.add('tree-ancestor-trail');
+trail.setAttribute('aria-hidden', 'true');
+const trailLine = document.createElementNS(svgNamespace, 'path');
+const relationshipLine = document.createElementNS(svgNamespace, 'path');
+relationshipLine.classList.add('tree-relationship-trail');
+trail.append(trailLine, relationshipLine);
+let relationshipPath = [];
+
+function drawRelationshipTrail(origin) {
+    const segments = [];
+    for (let i = 1; i < relationshipPath.length; i++) {
+        const first = document.getElementById('sample-card-' + relationshipPath[i - 1]);
+        const second = document.getElementById('sample-card-' + relationshipPath[i]);
+        if (!first || !second) continue;
+        const firstRow = first.closest('.tree-household');
+        const secondRow = second.closest('.tree-household');
+        const firstBounds = first.getBoundingClientRect();
+        const secondBounds = second.getBoundingClientRect();
+        if (firstRow === secondRow) {
+            const [left, right] = [firstBounds, secondBounds].sort((a, b) => a.left - b.left);
+            segments.push('M', left.right - origin.left, left.top + left.height / 2 - origin.top,
+                'H', right.left - origin.left);
+            continue;
+        }
+        const [parentRow, childRow] = firstBounds.top < secondBounds.top ? [firstRow, secondRow] : [secondRow, firstRow];
+        const parent = parentRow.getBoundingClientRect();
+        const child = childRow.getBoundingClientRect();
+        const branch = childRow.closest('.tree-level');
+        const parentX = parent.left + parent.width / 2 - origin.left;
+        const childX = child.left + child.width / 2 - origin.left;
+        if (branch.parentElement === parentRow.parentElement) {
+            const stem = branch.getBoundingClientRect();
+            const stemX = stem.left + stem.width / 2 - origin.left;
+            const joint = childRow.parentElement.getBoundingClientRect().top - origin.top;
+            segments.push('M', childX, child.top - origin.top, 'V', joint, 'H', stemX,
+                'V', stem.top - origin.top, 'H', parentX, 'V', parent.bottom - origin.top);
+        } else {
+            const middle = (parent.bottom + child.top) / 2 - origin.top;
+            segments.push('M', parentX, parent.bottom - origin.top, 'V', middle, 'H', childX, 'V', child.top - origin.top);
+        }
+    }
+    relationshipLine.setAttribute('d', segments.join(' '));
+}
+let hoveredCard;
+let focusedCard;
+
+function drawAncestorTrail() {
+    const card = hoveredCard || focusedCard;
+    const origin = chart.getBoundingClientRect();
+    const lines = [];
+    let child = card?.closest('.tree-node');
+    while (child) {
+        const level = child.parentElement;
+        const parent = level.parentElement.closest('.tree-node');
+        if (!parent) break;
+        const childRow = child.querySelector(':scope > .tree-household').getBoundingClientRect();
+        const parentRow = parent.querySelector(':scope > .tree-household').getBoundingClientRect();
+        const branch = level.getBoundingClientRect();
+        const childX = childRow.left + childRow.width / 2 - origin.left;
+        const parentX = parentRow.left + parentRow.width / 2 - origin.left;
+        const stemX = branch.left + branch.width / 2 - origin.left;
+        const jointY = child.getBoundingClientRect().top - origin.top;
+        lines.push('M', childX, childRow.top - origin.top, 'V', jointY, 'H', stemX,
+            'V', branch.top - origin.top, 'H', parentX, 'V', parentRow.bottom - origin.top);
+        child = parent;
+    }
+    trail.setAttribute('viewBox', '0 0 ' + origin.width + ' ' + origin.height);
+    trailLine.setAttribute('d', lines.join(' '));
+    drawRelationshipTrail(origin);
+}
+
+new ResizeObserver(drawAncestorTrail).observe(chart);
 const search = document.getElementById('sample-search');
 const message = document.getElementById('sample-message');
 const content = document.getElementById('tree-content');
@@ -27,7 +101,15 @@ let byId = new Map();
 let householdByPerson = new Map();
 let selected;
 let searchMiss = false;
-const finder = treeRelationshipFinder(render);
+const finder = treeRelationshipFinder(render, (path) => {
+    relationshipPath = path;
+    for (const id of path) {
+        const person = byId.get(id);
+        if (!person) continue;
+        for (const ancestor of householdAncestors(person)) collapsed.delete(ancestor);
+    }
+    render();
+});
 
 function node(tag, className = '', text = '') {
     const element = document.createElement(tag);
@@ -112,6 +194,7 @@ function personCard(person) {
     card.id = 'sample-card-' + person.id;
     card.dataset.generation = person.generation;
     card.dataset.selected = person.id === selected.id;
+    card.toggleAttribute("data-relationship", relationshipPath.includes(person.id));
     if (person.isSelf) card.dataset.self = 'true';
     const open = button('tree-person', '', () => {
         if (!finder.choose(person)) select(person, true);
@@ -126,6 +209,25 @@ function personCard(person) {
     if (person.isSelf) name.append(' ', node('span', 'self-badge', translate('treeYou')));
     open.append(portrait(person), name, node('small', '', generationLabel(person.generation)));
     card.append(open);
+    card.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'touch') return;
+        hoveredCard = card;
+        drawAncestorTrail();
+    });
+    card.addEventListener('pointerleave', () => {
+        if (hoveredCard !== card) return;
+        hoveredCard = undefined;
+        drawAncestorTrail();
+    });
+    open.addEventListener('focus', () => {
+        focusedCard = card;
+        drawAncestorTrail();
+    });
+    open.addEventListener('blur', () => {
+        if (focusedCard !== card) return;
+        focusedCard = undefined;
+        drawAncestorTrail();
+    });
     return card;
 }
 
@@ -169,7 +271,10 @@ function renderProfile(person, returnTo) {
 
 function render() {
     if (!selected) return;
-    chart.replaceChildren(renderLevel(roots));
+    hoveredCard = focusedCard = undefined;
+    trailLine.removeAttribute('d');
+    chart.replaceChildren(renderLevel(roots), trail);
+    drawAncestorTrail();
     search.placeholder = translate('sampleFind');
     message.textContent = searchMiss ? translate('sampleNoMatch') : '';
 }
@@ -201,6 +306,7 @@ function setZoom(level, from, to) {
     const anchorY = Math.max(0, Math.min(1, (from.y - before.top) / before.height));
     zoom = level;
     chart.style.zoom = zoom / 100;
+    drawAncestorTrail();
     const after = chart.getBoundingClientRect();
     viewport.scrollLeft += after.left + after.width * anchorX - to.x;
     viewport.scrollTop += after.top + after.height * anchorY - to.y;
@@ -267,6 +373,7 @@ export function setTreeRecords(records, { preserve = false } = {}) {
     options.replaceChildren(...family.map((person) => new Option(person.name, person.name)));
     content.hidden = !selected;
     if (!selected) {
+        hoveredCard = focusedCard = undefined;
         chart.replaceChildren();
         message.textContent = '';
         return;
